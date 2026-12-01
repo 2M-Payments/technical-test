@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import express from 'express';
+import express, { json } from 'express';
 import { logger } from '@rsbuild/core';
 import { ConfigService } from '~/config/config.service';
 import { container } from '~/container';
@@ -7,12 +7,14 @@ import { DatabaseService } from '~/database/database.service';
 
 const app = express();
 
+app.use(json());
+
 app.get('/', (req, res) => {
   const id = req.query.id;
   const requestId = typeof id === 'string' ? id : 'not-provided';
   logger.info(`received request with id: ${requestId}`);
 
-  res.send('Hello, World!');
+  return res.send(', World!');
 });
 
 const bootstrap = async (): Promise<void> => {
@@ -26,7 +28,4 @@ const bootstrap = async (): Promise<void> => {
   });
 };
 
-void bootstrap().catch((error: unknown) => {
-  logger.error('failed to initialize the API', error);
-  process.exitCode = 1;
-});
+bootstrap();

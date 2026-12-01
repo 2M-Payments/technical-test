@@ -8,15 +8,13 @@ export type SeedUser = {
 export const createSeedUsers = (): SeedUser[] => {
   faker.seed(20261201);
 
-  return Array.from({ length: 10 }, (_, index) => {
+  return Array.from({ length: 10 }, (_) => {
     const firstName = faker.person.firstName();
     const lastName = faker.person.lastName();
 
     return {
       name: `${firstName} ${lastName}`,
-      email: `seed-${index}-${faker.internet
-        .email({ firstName, lastName })
-        .toLowerCase()}`,
+      email: faker.internet.email({ firstName, lastName }).toLowerCase(),
     };
   });
 };

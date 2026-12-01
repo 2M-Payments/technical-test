@@ -1,6 +1,6 @@
+import { logger } from '@rsbuild/core';
 import { config } from 'dotenv';
 import { injectable } from 'tsyringe';
-import { z } from 'zod';
 
 import { environmentSchema, type Environment } from '~/config';
 
@@ -14,9 +14,8 @@ export class ConfigService {
     const result = environmentSchema.safeParse(process.env);
 
     if (result.error) {
-      throw new Error(
-        `invalid environment configuration:\n${z.prettifyError(result.error)}`,
-      );
+      logger.error("invalid environment variables", result.error.flatten());
+      throw new Error("invalid environment variables");
     }
 
     this.environment = result.data;

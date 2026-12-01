@@ -4,7 +4,7 @@ import { logger } from '@rsbuild/core';
 import { container } from '~/container';
 import { DatabaseService } from '~/database/database.service';
 
-const runMigrations = async (): Promise<void> => {
+const run = async (): Promise<void> => {
   const database = container.resolve(DatabaseService);
   const isConnected = await database.connect();
 
@@ -20,4 +20,4 @@ const runMigrations = async (): Promise<void> => {
   }
 };
 
-runMigrations();
+run();
