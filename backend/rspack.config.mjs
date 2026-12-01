@@ -9,9 +9,7 @@ export default defineConfig({
   context: import.meta.dirname,
   target: 'node',
   entry: {
-    main: isProd
-      ? './src/main.ts'
-      : ['@rspack/core/hot/poll?100', './src/main.ts'],
+    main: './src/main.ts',
     migrate: './src/database/scripts/migrate.ts',
     seed: './src/database/scripts/seed.ts',
   },
@@ -70,10 +68,5 @@ export default defineConfig({
     outputModule: true,
   },
   devtool: isProd ? 'source-map' : 'cheap-module-source-map',
-  devServer: {
-    port: 3000,
-    devMiddleware: {
-      writeToDisk: true,
-    },
-  },
+  devServer: false,
 });
