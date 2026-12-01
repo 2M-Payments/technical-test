@@ -6,7 +6,14 @@
     "skipLibCheck": true,
     "types": ["rstack/types", "node"],
     "useDefineForClassFields": true,
-    "rootDir": "src",
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "rootDir": ".",
+    "paths": {
+      "~/*": ["./src/*"]
+    },
 
     "moduleDetection": "force",
     "moduleResolution": "bundler",
