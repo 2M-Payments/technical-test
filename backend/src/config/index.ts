@@ -10,6 +10,8 @@ export const environmentSchema = z.object({
   DB_USERNAME: z.string().trim().min(1).default('root'),
   DB_PASSWORD: z.string().min(1),
   DB_DATABASE: z.string().trim().min(1).default('technical_test'),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url(),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

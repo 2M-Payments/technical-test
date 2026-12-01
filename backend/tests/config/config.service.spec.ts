@@ -13,6 +13,8 @@ describe('ConfigService', () => {
     rs.stubEnv('DB_HOST', 'database.internal');
     rs.stubEnv('DB_PORT', '3307');
     rs.stubEnv('DB_PASSWORD', 'secret');
+    rs.stubEnv('BETTER_AUTH_SECRET', 'a-32-character-secret-for-tests!');
+    rs.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
 
     const config = new ConfigService();
 
@@ -24,6 +26,8 @@ describe('ConfigService', () => {
   it('throws when an environment value is invalid', () => {
     rs.stubEnv('PORT', 'not-a-port');
     rs.stubEnv('DB_PASSWORD', 'secret');
+    rs.stubEnv('BETTER_AUTH_SECRET', 'a-32-character-secret-for-tests!');
+    rs.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
 
     expect(() => new ConfigService()).toThrow('invalid environment variables');
   });

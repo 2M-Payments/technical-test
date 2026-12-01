@@ -4,18 +4,13 @@ import { logger } from '@rsbuild/core';
 import { ConfigService } from '~/config/config.service';
 import { container } from '~/container';
 import { DatabaseService } from '~/database/database.service';
+import { authRouter, routes } from '~/routes';
 
 const app = express();
 
+app.use('/api/auth', authRouter);
 app.use(json());
-
-app.get('/', (req, res) => {
-  const id = req.query.id;
-  const requestId = typeof id === 'string' ? id : 'not-provided';
-  logger.info(`received request with id: ${requestId}`);
-
-  return res.send(', World!');
-});
+app.use(routes);
 
 const bootstrap = async (): Promise<void> => {
   const config = container.resolve(ConfigService);

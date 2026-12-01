@@ -34,6 +34,8 @@ describe('DatabaseService', () => {
     rs.stubEnv('DB_USERNAME', 'app_user');
     rs.stubEnv('DB_PASSWORD', 'secret');
     rs.stubEnv('DB_DATABASE', 'app_database');
+    rs.stubEnv('BETTER_AUTH_SECRET', 'a-32-character-secret-for-tests!');
+    rs.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
 
     const database = new DatabaseService(new ConfigService());
 

@@ -61,7 +61,7 @@ export default defineConfig({
       new RunScriptWebpackPlugin({
         name: 'main.js',
         nodeArgs: ['--enable-source-maps'],
-        autoRestart: false,
+        autoRestart: true,
       }),
   ],
   experiments: {
