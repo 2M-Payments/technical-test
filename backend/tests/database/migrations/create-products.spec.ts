@@ -1,12 +1,12 @@
 import { describe, expect, it } from '@rstest/core';
 import type { QueryRunner } from 'typeorm';
 
-import { CreateUsers1735689600000 } from '~/database/migrations/1735689600000-create-users';
+import { CreateProducts1735689600000 } from '~/database/migrations/1735689600000-create-products';
 import { migrations } from '~/database/migrations';
 
-describe('CreateUsers1735689600000', () => {
-  it('creates the users table with a unique e-mail column', async () => {
-    const migration = new CreateUsers1735689600000();
+describe('CreateProducts1735689600000', () => {
+  it('creates the products table with price and status columns', async () => {
+    const migration = new CreateProducts1735689600000();
     let createdTable: Parameters<QueryRunner['createTable']>[0] | undefined;
 
     const queryRunner = {
@@ -19,7 +19,7 @@ describe('CreateUsers1735689600000', () => {
 
     await migration.up(queryRunner);
 
-    expect(createdTable?.name).toBe('users');
+    expect(createdTable?.name).toBe('products');
     expect(createdTable?.columns).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -28,15 +28,20 @@ describe('CreateUsers1735689600000', () => {
           isGenerated: true,
         }),
         expect.objectContaining({
-          name: 'email',
-          isUnique: true,
+          name: 'price',
+          type: 'decimal',
+          unsigned: true,
+        }),
+        expect.objectContaining({
+          name: 'status',
+          default: "'active'",
         }),
       ]),
     );
   });
 
-  it('removes the users table during rollback', async () => {
-    const migration = new CreateUsers1735689600000();
+  it('removes the products table during rollback', async () => {
+    const migration = new CreateProducts1735689600000();
     let droppedTable: Parameters<QueryRunner['dropTable']>[0] | undefined;
 
     const queryRunner = {
@@ -49,10 +54,10 @@ describe('CreateUsers1735689600000', () => {
 
     await migration.down(queryRunner);
 
-    expect(droppedTable).toBe('users');
+    expect(droppedTable).toBe('products');
   });
 
   it('is exposed by the migrations index', () => {
-    expect(migrations).toContain(CreateUsers1735689600000);
+    expect(migrations).toContain(CreateProducts1735689600000);
   });
 });

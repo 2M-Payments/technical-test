@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, rs } from '@rstest/core';
 
 const mocks = rs.hoisted(() => ({
   connect: rs.fn(),
-  createSeedUsers: rs.fn(),
+  createSeedProducts: rs.fn(),
   disconnect: rs.fn(),
   error: rs.fn(),
   exit: rs.fn(),
@@ -10,7 +10,7 @@ const mocks = rs.hoisted(() => ({
   resolve: rs.fn(),
   runMigrations: rs.fn(),
   success: rs.fn(),
-  upsert: rs.fn(),
+  save: rs.fn(),
 }));
 
 rs.mock('@rsbuild/core', () => ({
@@ -22,11 +22,11 @@ rs.mock('~/container', () => ({
 rs.mock('~/database/database.service', () => ({
   DatabaseService: class DatabaseService {},
 }));
-rs.mock('~/database/entities/user.entity', () => ({
-  User: class User {},
+rs.mock('~/database/entities/product.entity', () => ({
+  Product: class Product {},
 }));
-rs.mock('~/database/factories/user.factory', () => ({
-  createSeedUsers: mocks.createSeedUsers,
+rs.mock('~/database/factories/product.factory', () => ({
+  createSeedProducts: mocks.createSeedProducts,
 }));
 
 const executeScript = async (): Promise<void> => {
@@ -39,7 +39,7 @@ describe('seed script', () => {
     rs.resetModules();
     rs.spyOn(process, 'exit').mockImplementation(mocks.exit as never);
     mocks.connect.mockReset();
-    mocks.createSeedUsers.mockReset();
+    mocks.createSeedProducts.mockReset();
     mocks.disconnect.mockReset();
     mocks.error.mockReset();
     mocks.exit.mockReset();
@@ -47,7 +47,7 @@ describe('seed script', () => {
     mocks.resolve.mockReset();
     mocks.runMigrations.mockReset();
     mocks.success.mockReset();
-    mocks.upsert.mockReset();
+    mocks.save.mockReset();
     mocks.resolve.mockReturnValue({
       connect: mocks.connect,
       dataSource: {
@@ -56,7 +56,7 @@ describe('seed script', () => {
       },
       disconnect: mocks.disconnect,
     });
-    mocks.getRepository.mockReturnValue({ upsert: mocks.upsert });
+    mocks.getRepository.mockReturnValue({ save: mocks.save });
   });
 
   afterEach(() => {
@@ -64,17 +64,17 @@ describe('seed script', () => {
     rs.resetModules();
   });
 
-  it('migrates, upserts users, and exits after a successful connection', async () => {
-    const users = [{ name: 'Jane Doe', email: 'jane@example.com' }];
+  it('migrates, saves products, and exits after a successful connection', async () => {
+    const products = [{ name: 'Product', price: 10, status: 'active' }];
     mocks.connect.mockResolvedValue(true);
-    mocks.createSeedUsers.mockReturnValue(users);
+    mocks.createSeedProducts.mockReturnValue(products);
     mocks.runMigrations.mockResolvedValue(undefined);
-    mocks.upsert.mockResolvedValue(undefined);
+    mocks.save.mockResolvedValue(undefined);
 
     await executeScript();
 
-    expect(mocks.upsert).toHaveBeenCalledWith(users, ['email']);
-    expect(mocks.success).toHaveBeenCalledWith('1 user(s) seeded.');
+    expect(mocks.save).toHaveBeenCalledWith(products);
+    expect(mocks.success).toHaveBeenCalledWith('1 product(s) seeded.');
     expect(mocks.disconnect).toHaveBeenCalledOnce();
     expect(mocks.exit).toHaveBeenCalledWith(0);
   });
@@ -82,7 +82,7 @@ describe('seed script', () => {
   it('logs seeding errors, disconnects, and exits', async () => {
     const error = new Error('write failed');
     mocks.connect.mockResolvedValue(true);
-    mocks.createSeedUsers.mockReturnValue([]);
+    mocks.createSeedProducts.mockReturnValue([]);
     mocks.runMigrations.mockRejectedValue(error);
 
     await executeScript();

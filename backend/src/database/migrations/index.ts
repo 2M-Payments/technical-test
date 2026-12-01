@@ -1,3 +1,3 @@
-import { CreateUsers1735689600000 } from '~/database/migrations/1735689600000-create-users';
+import { CreateProducts1735689600000 } from '~/database/migrations/1735689600000-create-products';
 
-export const migrations = [CreateUsers1735689600000];
+export const migrations = [CreateProducts1735689600000];

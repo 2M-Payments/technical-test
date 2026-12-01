@@ -16,12 +16,11 @@
     "start": "dotenv-cli -- node dist/main.js",
     "dev": "rspack build --watch --mode development --nodeEnv development",
     "build": "rspack build",
-    "auth:migrate": "auth migrate --config ./src/auth.ts",
+    "auth:migrate": "node dist/auth-migrate.js",
     "migration:run": "dotenv-cli -- node dist/migrate.js",
     "seed": "dotenv-cli -- node dist/seed.js"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
     "@rspack/cli": "^2.3.4",
     "@rspack/core": "^2.3.4",
     "@rspack/dev-server": "^2.2.3",
@@ -45,6 +44,7 @@
     "access": "public"
   },
   "dependencies": {
+    "@rsbuild/core": "^2.3.5",
     "@faker-js/faker": "^10.6.0",
     "@nathan3boss/exval": "^1.1.0",
     "better-auth": "^1.7.29",

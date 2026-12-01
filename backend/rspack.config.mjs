@@ -10,6 +10,7 @@ export default defineConfig({
   target: 'node',
   entry: {
     main: './src/main.ts',
+    'auth-migrate': './src/database/scripts/auth-migrate.ts',
     migrate: './src/database/scripts/migrate.ts',
     seed: './src/database/scripts/seed.ts',
   },

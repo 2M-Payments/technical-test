@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { injectable } from 'tsyringe';
 
 import { ConfigService } from '~/config/config.service';
-import { User } from '~/database/entities/user.entity';
+import { Product } from '~/database/entities/product.entity';
 import { migrations } from '~/database/migrations';
 
 @injectable()
@@ -18,7 +18,7 @@ export class DatabaseService {
       username: config.get('DB_USERNAME'),
       password: config.get('DB_PASSWORD'),
       database: config.get('DB_DATABASE'),
-      entities: [User],
+      entities: [Product],
       migrations,
       migrationsTableName: 'typeorm_migrations',
       synchronize: false,

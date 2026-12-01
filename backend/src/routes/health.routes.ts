@@ -8,24 +8,4 @@ const healthController = new HealthController(container.resolve(HealthService));
 
 export const healthRouter = Router();
 
-/**
- * @openapi
- * /health:
- *   get:
- *     summary: Check the API health
- *     responses:
- *       200:
- *         description: API is healthy
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required: [status]
- *               properties:
- *                 status:
- *                   type: string
- *                   example: ok
- *       503:
- *         description: One or more health indicators are unavailable
- */
-healthRouter.get('/health', healthController.check);
+healthRouter.get('/health', healthController.check.bind(healthController));

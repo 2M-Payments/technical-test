@@ -1,13 +1,13 @@
 import { Table } from 'typeorm';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateUsers1735689600000 implements MigrationInterface {
-  readonly name = 'CreateUsers1735689600000';
+export class CreateProducts1735689600000 implements MigrationInterface {
+  readonly name = 'CreateProducts1735689600000';
 
   async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({
-        name: 'users',
+        name: 'products',
         columns: [
           {
             name: 'id',
@@ -19,13 +19,25 @@ export class CreateUsers1735689600000 implements MigrationInterface {
           {
             name: 'name',
             type: 'varchar',
-            length: '100',
+            length: '150',
           },
           {
-            name: 'email',
+            name: 'description',
+            type: 'text',
+            isNullable: true,
+          },
+          {
+            name: 'price',
+            type: 'decimal',
+            precision: 10,
+            scale: 2,
+            unsigned: true,
+          },
+          {
+            name: 'status',
             type: 'varchar',
-            length: '255',
-            isUnique: true,
+            length: '50',
+            default: "'active'",
           },
           {
             name: 'created_at',
@@ -44,6 +56,6 @@ export class CreateUsers1735689600000 implements MigrationInterface {
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.dropTable('users');
+    await queryRunner.dropTable('products');
   }
 }

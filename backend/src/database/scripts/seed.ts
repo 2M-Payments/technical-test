@@ -3,11 +3,11 @@ import { logger } from '@rsbuild/core';
 
 import { container } from '~/container';
 import { DatabaseService } from '~/database/database.service';
-import { User } from '~/database/entities/user.entity';
-import { createSeedUsers } from '~/database/factories/user.factory';
+import { Product } from '~/database/entities/product.entity';
+import { createSeedProducts } from '~/database/factories/product.factory';
 
 const seed = async (): Promise<void> => {
-  const users = createSeedUsers();
+  const products = createSeedProducts();
   const database = container.resolve(DatabaseService);
 
   const isConnected = await database.connect();
@@ -15,8 +15,8 @@ const seed = async (): Promise<void> => {
   if (isConnected) {
     try {
       await database.dataSource.runMigrations();
-      await database.dataSource.getRepository(User).upsert(users, ['email']);
-      logger.success(`${users.length} user(s) seeded.`);
+      await database.dataSource.getRepository(Product).save(products);
+      logger.success(`${products.length} product(s) seeded.`);
     } catch (e) {
       logger.error('error seeding data', e);
     } finally {
