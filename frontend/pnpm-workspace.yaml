@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+
+# antd and the helper that registers its component styles must share one copy
+# of @ant-design/cssinjs, or StyleProvider (the `antd` CSS layer) is ignored.
+overrides:
+  '@ant-design/cssinjs': ~2.1.2

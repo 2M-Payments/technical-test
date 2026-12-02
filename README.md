@@ -20,6 +20,7 @@ API REST para gerenciamento de produtos, desenvolvida como parte de um teste té
 ```text
 .
 ├── backend/             # API, migrações e testes
+├── frontend/            # Aplicação React (produtos, localidades e autenticação)
 ├── docs/INSTRUCTIONS.md # Requisitos originais do teste
 └── docker-compose.yaml  # Ambiente da API e MySQL
 ```
@@ -132,6 +133,47 @@ Execute os comandos abaixo dentro de `backend/`.
 | `pnpm format` | Formata o código |
 
 Os comandos `db:migrate`, `auth:migrate`, `db:seed` e `start` usam os arquivos compilados; execute `pnpm build` antes deles quando necessário.
+
+## Front-end
+
+Aplicação em `frontend/`, feita com React 19, TypeScript, Rsbuild, React Router, Axios, Ant Design (tema claro) e Tailwind CSS.
+
+```bash
+cd frontend
+cp .env.example .env
+pnpm install
+pnpm dev
+```
+
+O app abre em `http://localhost:5173`. Por padrão, as chamadas vão para `/api`, que o servidor de desenvolvimento repassa para `http://localhost:3000` (altere com `API_PROXY_TARGET`). Para chamar a API direto, defina `PUBLIC_API_URL=http://localhost:3000/api` e inclua a origem do front em `TRUSTED_ORIGINS` no back-end.
+
+| Comando | Descrição |
+| --- | --- |
+| `pnpm dev` | Inicia o servidor de desenvolvimento |
+| `pnpm build` | Gera os arquivos de produção em `dist/` |
+| `pnpm test` | Executa os testes unitários |
+| `pnpm lint` | Executa o linter |
+
+### Estrutura
+
+```text
+frontend/src/
+├── components/   # Componentes visuais por domínio: só renderizam o que o hook entrega
+├── hooks/        # Lógica de cada tela e componente, por domínio (auth, account, products, localities, layout, common)
+├── contexts/     # Context API para estado simples (sessão do usuário)
+├── stores/       # Valtio para estado complexo (lista paginada, seleção, filtros, localidades)
+├── pages/        # Uma página por rota
+├── services/     # Cliente Axios e chamadas à API
+├── types/        # Contratos da API
+├── utils/        # Formatação e tratamento de erros
+├── tests/        # Testes unitários, espelhando a estrutura de src/
+├── routes.ts     # Caminhos das rotas
+├── AppRoutes.tsx # Definição das rotas públicas e protegidas
+├── theme.ts      # Tema do Ant Design (modo claro)
+└── App.tsx       # Providers: Ant Design, roteador e autenticação
+```
+
+Os imports usam o alias `~/` para `src/`. Os estilos do Ant Design ficam na camada CSS `antd`, entre o reset do Tailwind e as classes utilitárias, para que as classes do Tailwind possam ajustar os componentes.
 
 ## Endpoints
 
