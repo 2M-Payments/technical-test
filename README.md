@@ -22,12 +22,18 @@ API REST para gerenciamento de produtos, desenvolvida como parte de um teste té
 ├── backend/             # API, migrações e testes
 ├── frontend/            # Aplicação React (produtos, localidades e autenticação)
 ├── docs/INSTRUCTIONS.md # Requisitos originais do teste
-└── docker-compose.yaml  # Ambiente da API e MySQL
+└── docker-compose.yaml  # MySQL, API e frontend (nginx)
 ```
 
 ## Executar com Docker
 
-É a forma mais rápida de iniciar a aplicação. O Docker Compose cria o banco MySQL, compila a API e executa automaticamente as migrações de autenticação e do banco.
+É a forma mais rápida de iniciar a aplicação. O Docker Compose:
+
+- cria o banco MySQL;
+- compila a API e executa automaticamente as migrações de autenticação e do banco;
+- compila o frontend e o serve com nginx.
+
+Cada serviço só sobe depois que o anterior passa no healthcheck.
 
 ```bash
 docker compose up --build
@@ -35,6 +41,7 @@ docker compose up --build
 
 Após a inicialização:
 
+- Aplicação: `http://localhost:8080`
 - API: `http://localhost:3000`
 - Documentação interativa: `http://localhost:3000/api/docs`
 - Especificação OpenAPI: `http://localhost:3000/api/openapi.json`
@@ -47,6 +54,22 @@ docker compose down
 ```
 
 > Os dados do MySQL são mantidos no volume `mysql_data`. Para removê-los também, execute `docker compose down -v`.
+
+### Como o frontend é servido
+
+O frontend é servido pelo nginx, cuja configuração está em `frontend/nginx/default.conf.template`. O nginx repassa `/api` para o backend, então
+o navegador fala só com `http://localhost:8080` e o cookie de sessão do Better
+Auth é do mesmo domínio, sem CORS. Por isso, no compose,
+`BETTER_AUTH_URL` é `http://localhost:8080` e esse endereço está em
+`TRUSTED_ORIGINS`. Se publicar a aplicação em outro endereço, ajuste as duas
+variáveis.
+
+- O nginx devolve `index.html` para as rotas do React (`/products`, `/account`…).
+- Os arquivos em `/static` têm nome com hash e ficam em cache por um ano.
+- `index.html` é sempre revalidado.
+- `GET /healthz` é o healthcheck do container.
+- O destino do proxy vem de `API_UPSTREAM` (padrão `http://backend:3000`).
+- A URL da API embutida no build vem do argumento `PUBLIC_API_URL` (padrão `/api`).
 
 ## Executar localmente
 
