@@ -11,7 +11,8 @@ const decorators = rs.hoisted(() => ({
 
 rs.mock('typeorm', () => decorators);
 
-await import('~/database/entities/product.entity');
+const { decimalTransformer } =
+  await import('~/database/entities/product.entity');
 
 describe('Product entity', () => {
   it('declares product columns and timestamps', () => {
@@ -26,10 +27,17 @@ describe('Product entity', () => {
       precision: 10,
       scale: 2,
       unsigned: true,
+      transformer: decimalTransformer,
     });
     expect(decorators.Column).toHaveBeenCalledWith({
       type: 'boolean',
       default: true,
     });
+  });
+
+  it('reads decimal prices as numbers', () => {
+    expect(decimalTransformer.from('12.50')).toBe(12.5);
+    expect(decimalTransformer.from(null)).toBeNull();
+    expect(decimalTransformer.to(12.5)).toBe(12.5);
   });
 });
