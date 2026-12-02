@@ -1,4 +1,4 @@
-import { ShoppingOutlined } from '@ant-design/icons';
+import { EnvironmentOutlined, ShoppingOutlined } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -6,6 +6,7 @@ import { ROUTES } from '~/routes';
 
 const NAV_ITEMS = [
   { path: ROUTES.products, label: 'Produtos', icon: <ShoppingOutlined /> },
+  { path: ROUTES.localities, label: 'Localidades', icon: <EnvironmentOutlined /> },
 ];
 
 /** Side menu entries plus the one matching the current URL. */

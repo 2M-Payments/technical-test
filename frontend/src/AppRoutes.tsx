@@ -4,6 +4,7 @@ import { AppLayout } from '~/components/layout/AppLayout';
 import { ProtectedRoute } from '~/components/routing/ProtectedRoute';
 import { PublicOnlyRoute } from '~/components/routing/PublicOnlyRoute';
 import { useResetStoresOnSignOut } from '~/hooks/auth/useResetStoresOnSignOut';
+import { LocalitiesPage } from '~/pages/LocalitiesPage';
 import { NotFoundPage } from '~/pages/NotFoundPage';
 import { ProductsPage } from '~/pages/ProductsPage';
 import { SignInPage } from '~/pages/SignInPage';
@@ -24,6 +25,7 @@ export const AppRoutes = () => {
         <Route element={<AppLayout />}>
           <Route index element={<Navigate to={ROUTES.products} replace />} />
           <Route path={ROUTES.products} element={<ProductsPage />} />
+          <Route path={ROUTES.localities} element={<LocalitiesPage />} />
         </Route>
       </Route>
 
