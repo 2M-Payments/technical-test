@@ -7,10 +7,14 @@ const mocks = rs.hoisted(() => ({
     update: rs.fn(),
     remove: rs.fn(),
   },
+  userLocalitiesActions: { forget: rs.fn() },
 }));
 
 rs.mock('~/services/locality.service', () => ({
   localityService: mocks.localityService,
+}));
+rs.mock('~/stores/user-localities.store', () => ({
+  userLocalitiesActions: mocks.userLocalitiesActions,
 }));
 
 import { localitiesActions, localitiesStore } from '~/stores/localities.store';
@@ -63,5 +67,6 @@ describe('localities store', () => {
 
     await localitiesActions.remove(1);
     expect(localitiesStore.items.map(({ id }) => id)).toEqual([2]);
+    expect(mocks.userLocalitiesActions.forget).toHaveBeenCalledWith(1);
   });
 });

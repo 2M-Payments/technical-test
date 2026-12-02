@@ -4,4 +4,5 @@ export const ROUTES = {
   signUp: '/sign-up',
   products: '/products',
   localities: '/localities',
+  account: '/account',
 } as const;

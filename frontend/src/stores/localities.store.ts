@@ -2,6 +2,7 @@ import { proxy, ref } from 'valtio';
 
 import type { Ref } from '~/stores/ref';
 import { localityService } from '~/services/locality.service';
+import { userLocalitiesActions } from '~/stores/user-localities.store';
 import type { LoadStatus } from '~/types/api';
 import type { Locality, LocalityInput } from '~/types/locality';
 import { getErrorMessage } from '~/utils/errors';
@@ -61,6 +62,7 @@ export const localitiesActions = {
   async remove(id: number): Promise<void> {
     await localityService.remove(id);
     setItems(localitiesStore.items.filter((item) => item.id !== id));
+    userLocalitiesActions.forget(id);
   },
 
   reset(): void {

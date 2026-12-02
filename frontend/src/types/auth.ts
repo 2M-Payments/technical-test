@@ -27,3 +27,8 @@ export type SignInInput = {
 export type SignUpInput = SignInInput & {
   name: string;
 };
+
+/** Profile fields the user may change; email, password and localities are not here. */
+export type UpdateProfileInput = {
+  name: string;
+};

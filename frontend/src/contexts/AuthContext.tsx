@@ -9,7 +9,13 @@ import {
 
 import { setUnauthorizedHandler } from '~/services/api';
 import { authService } from '~/services/auth.service';
-import type { SignInInput, SignUpInput, User } from '~/types/auth';
+import { userService } from '~/services/user.service';
+import type {
+  SignInInput,
+  SignUpInput,
+  UpdateProfileInput,
+  User,
+} from '~/types/auth';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -19,6 +25,8 @@ export type AuthContextValue = {
   signIn: (input: SignInInput) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Saves the signed-in user's profile and returns the updated user. */
+  updateProfile: (input: UpdateProfileInput) => Promise<User>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -89,9 +97,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, [clearSession]);
 
+  const updateProfile = useCallback(async (input: UpdateProfileInput) => {
+    const updated = await userService.updateMe(input);
+
+    setUser(updated);
+
+    return updated;
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, signIn, signUp, signOut }),
-    [user, status, signIn, signUp, signOut],
+    () => ({ user, status, signIn, signUp, signOut, updateProfile }),
+    [user, status, signIn, signUp, signOut, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

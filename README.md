@@ -269,6 +269,11 @@ curl -b cookies.txt -X PATCH http://localhost:3000/api/users/me \
   -d '{ "name": "Ada Lovelace" }'
 ```
 
+A tela **Minha conta** do frontend (`/account`) edita o nome e as
+localidades no mesmo formulário. Ao salvar, envia só o que mudou: o nome para
+`PATCH /api/users/me` e as localidades para `POST` e `DELETE
+/api/users/me/localities`.
+
 ### Localidades do usuário
 
 Usuários autenticados podem consultar, adicionar e remover suas localidades

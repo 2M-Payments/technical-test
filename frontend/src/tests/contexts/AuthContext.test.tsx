@@ -9,9 +9,11 @@ const mocks = rs.hoisted(() => ({
     signOut: rs.fn(),
   },
   setUnauthorizedHandler: rs.fn(),
+  userService: { updateMe: rs.fn() },
 }));
 
 rs.mock('~/services/auth.service', () => ({ authService: mocks.authService }));
+rs.mock('~/services/user.service', () => ({ userService: mocks.userService }));
 rs.mock('~/services/api', () => ({
   setUnauthorizedHandler: mocks.setUnauthorizedHandler,
 }));
@@ -94,6 +96,19 @@ describe('AuthProvider', () => {
 
     await act(() => auth.signOut());
     expect(screen.getByText('unauthenticated:anonymous')).toBeInTheDocument();
+  });
+
+  it('updates the profile of the signed-in user', async () => {
+    mocks.authService.getSession.mockResolvedValue({ session: {}, user });
+    mocks.userService.updateMe.mockResolvedValue({ ...user, name: 'Ada King' });
+    renderProvider();
+    await screen.findByText('authenticated:Ada Lovelace');
+
+    const updated = await act(() => auth.updateProfile({ name: 'Ada King' }));
+
+    expect(mocks.userService.updateMe).toHaveBeenCalledWith({ name: 'Ada King' });
+    expect(updated.name).toBe('Ada King');
+    expect(screen.getByText('authenticated:Ada King')).toBeInTheDocument();
   });
 
   it('signs the user out locally when the API reports the session expired', async () => {
