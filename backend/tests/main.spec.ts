@@ -26,7 +26,7 @@ rs.mock('express', () => ({ default: () => mocks.app, json: mocks.json }));
 rs.mock('~/config/config.service', () => ({
   ConfigService: class ConfigService {},
 }));
-rs.mock('~/container', () => ({
+rs.mock('tsyringe', () => ({
   container: { resolve: mocks.resolve },
 }));
 rs.mock('~/database/database.service', () => ({
@@ -54,7 +54,7 @@ describe('API entry point', () => {
     expect(mocks.app.use).toHaveBeenCalledWith('/api/auth', mocks.authRouter);
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.routes);
     expect(mocks.configure).toHaveBeenCalledWith({
-      validationMessage: 'Dados inválidos.',
+      validationMessage: 'Fields are required.',
     });
     expect(mocks.connect).toHaveBeenCalledOnce();
     expect(mocks.app.listen).toHaveBeenCalledWith(4300, expect.any(Function));

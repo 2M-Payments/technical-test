@@ -1,10 +1,10 @@
 import { logger } from '@rsbuild/core';
 import { config } from 'dotenv';
-import { injectable } from 'tsyringe';
+import { singleton } from 'tsyringe';
 
 import { environmentSchema, type Environment } from '~/config';
 
-@injectable()
+@singleton()
 export class ConfigService {
   readonly environment: Environment;
 
@@ -21,6 +21,7 @@ export class ConfigService {
     this.environment = result.data;
   }
 
-  get = <Key extends keyof Environment>(key: Key): Environment[Key] =>
-    this.environment[key];
+  get<Key extends keyof Environment>(key: Key): Environment[Key] {
+    return this.environment[key];
+  }
 }

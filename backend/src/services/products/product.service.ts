@@ -1,14 +1,17 @@
+import { logger } from '@rsbuild/core';
 import { injectable } from 'tsyringe';
+import 'reflect-metadata';
 
 import { DatabaseService } from '~/database/database.service';
 import { Product } from '~/database/entities/product.entity';
 
 export type CreateProductInput = {
   name: string;
-  description?: string | null;
   price: number;
-  status?: string;
-};
+} & Partial<{
+  description: string;
+  enabled: boolean;
+}>;
 
 export type UpdateProductInput = Partial<CreateProductInput>;
 
@@ -20,16 +23,32 @@ export class ProductService {
     return this.database.dataSource.getRepository(Product);
   }
 
-  findAll(): Promise<Product[]> {
+  async findAll(): Promise<Product[]> {
     return this.repository.find({ order: { createdAt: 'DESC' } });
   }
 
-  findById(id: number): Promise<Product | null> {
-    return this.repository.findOneBy({ id });
+  async findById(id: number): Promise<Product | null> {
+    try {
+      logger.info('finding product by id', { id });
+      const product = await this.repository.findOneBy({ id });
+
+      return product;
+    } catch (error) {
+      logger.error('finding product by id', error);
+      return null;
+    }
   }
 
-  create(input: CreateProductInput): Promise<Product> {
-    return this.repository.save(this.repository.create(input));
+  async create(input: CreateProductInput): Promise<Product | null> {
+    try {
+      logger.info('creating product', { input });
+      const product = this.repository.create(input);
+
+      return this.repository.save(product);
+    } catch (error) {
+      logger.error('creating product', error);
+      return null;
+    }
   }
 
   async update(id: number, input: UpdateProductInput): Promise<Product | null> {

@@ -51,6 +51,21 @@ describe('ProductController', () => {
     expect(response.json).toHaveBeenCalledWith(product);
   });
 
+  it('throws a request error when the product could not be created', async () => {
+    const create = rs.fn().mockResolvedValue(null);
+    const controller = new ProductController({ create } as never);
+    const response = createResponse();
+    const request = {
+      body: { name: 'Product', price: 10 },
+    } as Request;
+
+    await expect(controller.create(request, response)).rejects.toMatchObject({
+      message: 'Product could not be created.',
+      status: 400,
+    });
+    expect(response.status).not.toHaveBeenCalled();
+  });
+
   it('throws a request error when the product does not exist', async () => {
     const findById = rs.fn().mockResolvedValue(null);
     const controller = new ProductController({ findById } as never);

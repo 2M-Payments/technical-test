@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import 'reflect-metadata';
 
 @Entity({ name: 'products' })
 export class Product {
@@ -20,8 +21,8 @@ export class Product {
   @Column({ type: 'decimal', precision: 10, scale: 2, unsigned: true })
   price: number;
 
-  @Column({ type: 'varchar', length: 50, default: 'active' })
-  status: string;
+  @Column({ type: 'boolean', default: true })
+  enabled: boolean;
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;

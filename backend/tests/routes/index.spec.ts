@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, expect, it, rs } from '@rstest/core';
 
 const mocks = rs.hoisted(() => ({

@@ -1,12 +1,12 @@
 import { logger } from '@rsbuild/core';
 import { DataSource } from 'typeorm';
-import { injectable } from 'tsyringe';
+import { singleton } from 'tsyringe';
 
 import { ConfigService } from '~/config/config.service';
 import { Product } from '~/database/entities/product.entity';
 import { migrations } from '~/database/migrations';
 
-@injectable()
+@singleton()
 export class DatabaseService {
   readonly dataSource: DataSource;
 
@@ -30,24 +30,25 @@ export class DatabaseService {
     return this.dataSource.isInitialized;
   }
 
-  connect = async (): Promise<boolean> => {
+  async connect(): Promise<boolean> {
     if (this.isConnected) {
       return true;
     }
 
     try {
       await this.dataSource.initialize();
+
       logger.success('database connection established');
       return true;
     } catch (error: unknown) {
       logger.error('database connection unavailable', error);
       return false;
     }
-  };
+  }
 
-  disconnect = async (): Promise<void> => {
+  async disconnect(): Promise<void> {
     if (this.isConnected) {
       await this.dataSource.destroy();
     }
-  };
+  }
 }

@@ -7,7 +7,7 @@ export class OpenApiController {
    * @openapi
    * /api/openapi.json:
    *   get:
-   *     tags: [Documentation]
+   *     tags: [Docs]
    *     summary: Get the OpenAPI document
    *     responses:
    *       200:

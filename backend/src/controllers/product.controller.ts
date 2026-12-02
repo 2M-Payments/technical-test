@@ -94,7 +94,11 @@ export class ProductController {
     const body = request.body as CreateProductDto;
     const product = await this.productService.create(body);
 
-    return response.status(201).json(product);
+    if (product) {
+      return response.status(201).json(product);
+    }
+
+    throw new HttpRequestError('Product could not be created.', 400);
   }
 
   /**

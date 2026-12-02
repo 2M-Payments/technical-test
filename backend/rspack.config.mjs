@@ -14,9 +14,17 @@ export default defineConfig({
     migrate: './src/database/scripts/migrate.ts',
     seed: './src/database/scripts/seed.ts',
   },
+  optimization: {
+    splitChunks: {
+      chunks: 'all',
+      minSize: 0,
+    },
+    minimize: false,
+  },
   output: {
     clean: true,
     filename: '[name].js',
+    chunkFilename: 'chunks/[name].js',
     module: true,
     publicPath: './',
   },

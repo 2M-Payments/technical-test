@@ -1,9 +1,9 @@
 import { createBodyValidator, createParamsValidator } from '@nathan3boss/exval';
 import { createZodAdapter } from '@nathan3boss/exval/zod';
 import { Router } from 'express';
+import { container } from 'tsyringe';
 
 import { ProductController } from '~/controllers/product.controller';
-import { container } from '~/container';
 import {
   createProductDto,
   productParamsDto,

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { logger } from '@rsbuild/core';
+import { container } from 'tsyringe';
 
-import { container } from '~/container';
 import { DatabaseService } from '~/database/database.service';
 
 const run = async (): Promise<void> => {

@@ -1,3 +1,4 @@
+import { logger } from '@rsbuild/core';
 import type { NextFunction, Request, Response } from 'express';
 
 import type { HttpRequestError } from '~/handler/error.handler';
@@ -8,13 +9,14 @@ export const errorMiddleware = (
   res: Response,
   _next: NextFunction,
 ) => {
-  if (error.status) {
-    res
-      .status(error.status)
-      .json({ status: error.status, message: error.message });
+  const status = error.status || 500;
 
-    return;
-  }
+  logger.error(error.message, { status, stack: error.stack });
 
-  res.status(500).json({ status: 500, message: 'internal server error' });
+  res
+    .status(status)
+    .json({
+      status,
+      message: error.status ? error.message : 'internal server error',
+    });
 };

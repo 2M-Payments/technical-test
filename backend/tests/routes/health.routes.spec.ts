@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, expect, it, rs } from '@rstest/core';
 
 const mocks = rs.hoisted(() => ({
@@ -8,7 +9,7 @@ const mocks = rs.hoisted(() => ({
 }));
 
 rs.mock('express', () => ({ Router: () => ({ get: mocks.get }) }));
-rs.mock('~/container', () => ({ container: { resolve: mocks.resolve } }));
+rs.mock('tsyringe', () => ({ container: { resolve: mocks.resolve } }));
 rs.mock('~/controllers/health.controller', () => ({
   HealthController: class HealthController {
     constructor(_healthService: unknown) {}

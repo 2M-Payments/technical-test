@@ -4,7 +4,7 @@ export const createProductDto = z.object({
   name: z.string().trim().min(1).max(150),
   description: z.string().trim().max(65535).nullable().optional(),
   price: z.coerce.number().positive().max(99_999_999.99),
-  status: z.string().trim().min(1).max(50).optional(),
+  enabled: z.boolean().default(true),
 });
 
 export const updateProductDto = createProductDto

@@ -1,60 +1,41 @@
-import { describe, expect, it } from '@rstest/core';
+import { describe, expect, it, rs } from '@rstest/core';
 import type { QueryRunner } from 'typeorm';
 
 import { CreateProducts1735689600000 } from '~/database/migrations/1735689600000-create-products';
 import { migrations } from '~/database/migrations';
 
+const normalize = (sql: string): string => sql.replace(/\s+/g, ' ').trim();
+
+const createQueryRunner = () => {
+  const query = rs.fn().mockResolvedValue(undefined);
+
+  return { query, queryRunner: { query } as unknown as QueryRunner };
+};
+
 describe('CreateProducts1735689600000', () => {
   it('creates the products table with price and status columns', async () => {
-    const migration = new CreateProducts1735689600000();
-    let createdTable: Parameters<QueryRunner['createTable']>[0] | undefined;
+    const { query, queryRunner } = createQueryRunner();
 
-    const queryRunner = {
-      createTable: async (
-        table: Parameters<QueryRunner['createTable']>[0],
-      ): Promise<void> => {
-        createdTable = table;
-      },
-    } as unknown as QueryRunner;
+    await new CreateProducts1735689600000().up(queryRunner);
 
-    await migration.up(queryRunner);
+    expect(query).toHaveBeenCalledOnce();
+    const sql = normalize(query.mock.calls[0][0] as string);
 
-    expect(createdTable?.name).toBe('products');
-    expect(createdTable?.columns).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          name: 'id',
-          isPrimary: true,
-          isGenerated: true,
-        }),
-        expect.objectContaining({
-          name: 'price',
-          type: 'decimal',
-          unsigned: true,
-        }),
-        expect.objectContaining({
-          name: 'status',
-          default: "'active'",
-        }),
-      ]),
-    );
+    expect(sql).toContain('CREATE TABLE products');
+    expect(sql).toContain('id INT AUTO_INCREMENT PRIMARY KEY');
+    expect(sql).toContain('price DECIMAL(10, 2) UNSIGNED NOT NULL');
+    expect(sql).toContain("status VARCHAR(50) NOT NULL DEFAULT 'active'");
   });
 
   it('removes the products table during rollback', async () => {
-    const migration = new CreateProducts1735689600000();
-    let droppedTable: Parameters<QueryRunner['dropTable']>[0] | undefined;
+    const { query, queryRunner } = createQueryRunner();
 
-    const queryRunner = {
-      dropTable: async (
-        table: Parameters<QueryRunner['dropTable']>[0],
-      ): Promise<void> => {
-        droppedTable = table;
-      },
-    } as unknown as QueryRunner;
+    await new CreateProducts1735689600000().down(queryRunner);
 
-    await migration.down(queryRunner);
-
-    expect(droppedTable).toBe('products');
+    expect(query).toHaveBeenCalledOnce();
+    expect(normalize(query.mock.calls[0][0] as string)).toBe(
+      'DROP TABLE products;',
+    );
   });
 
   it('is exposed by the migrations index', () => {

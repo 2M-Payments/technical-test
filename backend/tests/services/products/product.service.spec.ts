@@ -1,5 +1,9 @@
 import 'reflect-metadata';
-import { describe, expect, it, rs } from '@rstest/core';
+import { beforeEach, describe, expect, it, rs } from '@rstest/core';
+
+rs.mock('@rsbuild/core', () => ({
+  logger: { error: rs.fn(), info: rs.fn() },
+}));
 
 rs.mock('typeorm', () => {
   const decorator = (): (() => undefined) => () => undefined;
@@ -21,7 +25,7 @@ const product = {
   id: 1,
   name: 'Product',
   price: 10,
-  status: 'active',
+  enabled: true,
   updatedAt: new Date(),
 };
 
@@ -42,6 +46,10 @@ const createService = () => {
 };
 
 describe('ProductService', () => {
+  beforeEach(() => {
+    rs.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
   it('lists products from the repository in descending creation order', async () => {
     const { repository, service } = createService();
     repository.find.mockResolvedValue([product]);
@@ -66,7 +74,34 @@ describe('ProductService', () => {
     const { repository, service } = createService();
     repository.findOneBy.mockResolvedValue(null);
 
-    await expect(service.update(1, { status: 'inactive' })).resolves.toBeNull();
+    await expect(service.update(1, { enabled: false })).resolves.toBeNull();
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('finds a product by id', async () => {
+    const { repository, service } = createService();
+    repository.findOneBy.mockResolvedValue(product);
+
+    await expect(service.findById(1)).resolves.toEqual(product);
+    expect(repository.findOneBy).toHaveBeenCalledWith({ id: 1 });
+  });
+
+  it('returns null when finding a product by id fails', async () => {
+    const { repository, service } = createService();
+    repository.findOneBy.mockRejectedValue(new Error('connection lost'));
+
+    await expect(service.findById(1)).resolves.toBeNull();
+  });
+
+  it('returns null when the product cannot be prepared for saving', async () => {
+    const { repository, service } = createService();
+    repository.create.mockImplementation(() => {
+      throw new Error('invalid entity');
+    });
+
+    await expect(
+      service.create({ name: 'Product', price: 10 }),
+    ).resolves.toBeNull();
     expect(repository.save).not.toHaveBeenCalled();
   });
 });

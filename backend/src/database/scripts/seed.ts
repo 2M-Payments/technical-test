@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { logger } from '@rsbuild/core';
+import { container } from 'tsyringe';
 
-import { container } from '~/container';
 import { DatabaseService } from '~/database/database.service';
 import { Product } from '~/database/entities/product.entity';
 import { createSeedProducts } from '~/database/factories/product.factory';

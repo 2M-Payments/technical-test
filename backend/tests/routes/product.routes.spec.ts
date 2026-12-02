@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, expect, it, rs } from '@rstest/core';
 
 const mocks = rs.hoisted(() => {
@@ -52,7 +53,7 @@ rs.mock('express', () => ({
     post: mocks.post,
   }),
 }));
-rs.mock('~/container', () => ({ container: { resolve: mocks.resolve } }));
+rs.mock('tsyringe', () => ({ container: { resolve: mocks.resolve } }));
 rs.mock('~/controllers/product.controller', () => ({
   ProductController: class ProductController {},
 }));

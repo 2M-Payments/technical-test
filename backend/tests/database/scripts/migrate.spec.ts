@@ -12,7 +12,7 @@ const mocks = rs.hoisted(() => ({
 rs.mock('@rsbuild/core', () => ({
   logger: { error: mocks.error, success: mocks.success },
 }));
-rs.mock('~/container', () => ({
+rs.mock('tsyringe', () => ({
   container: { resolve: mocks.resolve },
 }));
 rs.mock('~/database/database.service', () => ({
