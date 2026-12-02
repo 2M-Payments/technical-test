@@ -28,6 +28,8 @@ export class ProductController {
    *       - $ref: '#/components/parameters/ProductSearch'
    *       - $ref: '#/components/parameters/ProductSortBy'
    *       - $ref: '#/components/parameters/ProductSortOrder'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Paginated product collection
@@ -35,6 +37,12 @@ export class ProductController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/PaginatedProducts'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async paginate(request: Request, response: Response): Promise<Response> {
     const query = request.query as unknown as PaginateProductsQueryDto;
@@ -51,6 +59,8 @@ export class ProductController {
    *     summary: Find a product by ID
    *     parameters:
    *       - $ref: '#/components/parameters/ProductId'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Product found
@@ -60,6 +70,12 @@ export class ProductController {
    *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product ID
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
    *         content:
    *           application/json:
    *             schema:
@@ -94,6 +110,8 @@ export class ProductController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/CreateProductInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       201:
    *         description: Product created
@@ -103,6 +121,12 @@ export class ProductController {
    *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product data
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
    *         content:
    *           application/json:
    *             schema:
@@ -131,6 +155,8 @@ export class ProductController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/CreateManyProductsInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       201:
    *         description: Products created
@@ -138,6 +164,12 @@ export class ProductController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/CreateManyProductsResponse'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async createMany(request: Request, response: Response): Promise<Response> {
     const input = request.body as CreateManyProductsDto;
@@ -164,6 +196,8 @@ export class ProductController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/UpdateProductInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Product updated
@@ -173,6 +207,12 @@ export class ProductController {
    *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product ID or data
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
    *         content:
    *           application/json:
    *             schema:
@@ -204,11 +244,19 @@ export class ProductController {
    *     summary: Delete a product
    *     parameters:
    *       - $ref: '#/components/parameters/ProductId'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       204:
    *         description: Product deleted
    *       400:
    *         description: Invalid product ID
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
    *         content:
    *           application/json:
    *             schema:
@@ -243,6 +291,8 @@ export class ProductController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/DeleteManyProductsInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Number of products deleted
@@ -250,6 +300,12 @@ export class ProductController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/DeleteManyProductsResponse'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async removeMany(request: Request, response: Response): Promise<Response> {
     const input = request.body as DeleteManyProductsDto;

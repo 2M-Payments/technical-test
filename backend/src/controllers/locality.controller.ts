@@ -19,6 +19,8 @@ export class LocalityController {
    *   get:
    *     tags: [Localities]
    *     summary: List all localities
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Locality collection
@@ -26,6 +28,12 @@ export class LocalityController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/LocalityCollection'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async findAll(_request: Request, response: Response): Promise<Response> {
     return response.json(await this.localityService.findAll());
@@ -39,6 +47,8 @@ export class LocalityController {
    *     summary: Find a locality by ID
    *     parameters:
    *       - $ref: '#/components/parameters/LocalityId'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Locality found
@@ -46,6 +56,12 @@ export class LocalityController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Locality'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Locality not found
    *         content:
@@ -76,6 +92,8 @@ export class LocalityController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/LocalityInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       201:
    *         description: Locality created
@@ -85,6 +103,12 @@ export class LocalityController {
    *               $ref: '#/components/schemas/Locality'
    *       400:
    *         description: Invalid locality data
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
    *         content:
    *           application/json:
    *             schema:
@@ -115,6 +139,8 @@ export class LocalityController {
    *         application/json:
    *           schema:
    *             $ref: '#/components/schemas/UpdateLocalityInput'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       200:
    *         description: Locality updated
@@ -122,6 +148,12 @@ export class LocalityController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/Locality'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Locality not found
    *         content:
@@ -149,9 +181,17 @@ export class LocalityController {
    *     summary: Delete a locality
    *     parameters:
    *       - $ref: '#/components/parameters/LocalityId'
+   *     security:
+   *       - cookieAuth: []
    *     responses:
    *       204:
    *         description: Locality deleted
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Locality not found
    *         content:

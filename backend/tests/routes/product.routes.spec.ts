@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { describe, expect, it, rs } from '@rstest/core';
 
 const mocks = rs.hoisted(() => {
+  const requireAuthentication = {};
   const bodyMiddleware = {};
   const create = rs.fn();
   const createMany = rs.fn();
@@ -38,6 +39,7 @@ const mocks = rs.hoisted(() => {
   const resolve = rs.fn().mockReturnValue(controller);
 
   return {
+    requireAuthentication,
     bodyMiddleware,
     create,
     createMany,
@@ -56,6 +58,9 @@ const mocks = rs.hoisted(() => {
   };
 });
 
+rs.mock('~/middlewares/auth.middleware', () => ({
+  requireAuthentication: mocks.requireAuthentication,
+}));
 rs.mock('~/middlewares/validator.middleware', () => ({
   createValidator: mocks.createValidator,
 }));
@@ -75,7 +80,7 @@ rs.mock('~/controllers/product.controller', () => ({
 import { productRouter } from '~/routes/product.routes';
 
 describe('productRouter', () => {
-  it('validates product input before calling the resolved controller', () => {
+  it('authenticates and validates product input before calling the resolved controller', () => {
     expect(productRouter).toEqual({
       delete: mocks.deleteProduct,
       get: mocks.get,
@@ -86,37 +91,44 @@ describe('productRouter', () => {
     expect(mocks.createValidator).toHaveBeenCalledTimes(6);
     expect(mocks.get).toHaveBeenCalledWith(
       '/products',
+      mocks.requireAuthentication,
       expect.any(Object),
       expect.any(Function),
     );
     expect(mocks.post).toHaveBeenCalledWith(
       '/products',
+      mocks.requireAuthentication,
       mocks.bodyMiddleware,
       expect.any(Function),
     );
     expect(mocks.post).toHaveBeenCalledWith(
       '/products/bulk',
+      mocks.requireAuthentication,
       mocks.bodyMiddleware,
       expect.any(Function),
     );
     expect(mocks.get).toHaveBeenCalledWith(
       '/products/:id',
+      mocks.requireAuthentication,
       expect.any(Object),
       expect.any(Function),
     );
     expect(mocks.patch).toHaveBeenCalledWith(
       '/products/:id',
+      mocks.requireAuthentication,
       expect.any(Object),
       mocks.bodyMiddleware,
       expect.any(Function),
     );
     expect(mocks.deleteProduct).toHaveBeenCalledWith(
       '/products/bulk',
+      mocks.requireAuthentication,
       mocks.bodyMiddleware,
       expect.any(Function),
     );
     expect(mocks.deleteProduct).toHaveBeenCalledWith(
       '/products/:id',
+      mocks.requireAuthentication,
       expect.any(Object),
       expect.any(Function),
     );

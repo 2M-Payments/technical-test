@@ -134,6 +134,8 @@ Os comandos `db:migrate`, `auth:migrate`, `db:seed` e `start` usam os arquivos c
 
 ## Endpoints
 
+Todas as rotas de produtos e localidades exigem uma sessão ativa (cookie emitido pelo login); sem ela, a API responde `401`.
+
 ### Produtos
 
 | Método | Rota | Descrição |
@@ -156,11 +158,16 @@ Parâmetros aceitos por `GET /api/products`:
 | `sortBy` | `createdAt` | `createdAt`, `name` ou `price` |
 | `sortOrder` | `DESC` | `ASC` ou `DESC` |
 
-Exemplos:
+Exemplos (com o cookie de sessão salvo em `cookies.txt`):
 
 ```bash
+# Entrar e guardar o cookie de sessão
+curl -c cookies.txt -X POST http://localhost:3000/api/auth/sign-in/email \
+  -H 'Content-Type: application/json' \
+  -d '{ "email": "ada@example.com", "password": "password1234" }'
+
 # Criar um produto
-curl -X POST http://localhost:3000/api/products \
+curl -b cookies.txt -X POST http://localhost:3000/api/products \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "Fone sem fio",
@@ -170,15 +177,15 @@ curl -X POST http://localhost:3000/api/products \
   }'
 
 # Listar produtos
-curl 'http://localhost:3000/api/products?page=1&limit=20&search=fone'
+curl -b cookies.txt 'http://localhost:3000/api/products?page=1&limit=20&search=fone'
 
 # Atualizar um produto
-curl -X PATCH http://localhost:3000/api/products/1 \
+curl -b cookies.txt -X PATCH http://localhost:3000/api/products/1 \
   -H 'Content-Type: application/json' \
   -d '{ "price": 279.90 }'
 
 # Remover um produto
-curl -X DELETE http://localhost:3000/api/products/1
+curl -b cookies.txt -X DELETE http://localhost:3000/api/products/1
 ```
 
 ### Localidades
