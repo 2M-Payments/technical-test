@@ -41,7 +41,8 @@ export class ProductService {
               ],
             }
           : {}),
-        order: { [sortBy]: sortOrder },
+        // The ID breaks ties, so pages stay stable when many rows share a value.
+        order: { [sortBy]: sortOrder, id: sortOrder },
         skip: (page - 1) * limit,
         take: limit,
       });

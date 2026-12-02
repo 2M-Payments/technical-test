@@ -206,7 +206,7 @@ import { z } from 'zod';
  *       name: sortBy
  *       schema:
  *         type: string
- *         enum: [createdAt, name, price]
+ *         enum: [createdAt, updatedAt, name, price, enabled]
  *         default: createdAt
  *     ProductSortOrder:
  *       in: query
@@ -246,6 +246,8 @@ export const paginateProductsQueryDto = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().min(1).max(150).optional(),
-  sortBy: z.enum(['createdAt', 'name', 'price']).default('createdAt'),
+  sortBy: z
+    .enum(['createdAt', 'updatedAt', 'name', 'price', 'enabled'])
+    .default('createdAt'),
   sortOrder: z.enum(['ASC', 'DESC']).default('DESC'),
 });

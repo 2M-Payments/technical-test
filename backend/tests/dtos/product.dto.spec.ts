@@ -16,6 +16,20 @@ describe('paginateProductsQueryDto', () => {
     });
   });
 
+  it('accepts every sortable field', () => {
+    for (const sortBy of [
+      'createdAt',
+      'updatedAt',
+      'name',
+      'price',
+      'enabled',
+    ]) {
+      expect(
+        paginateProductsQueryDto.parse({ sortBy, sortOrder: 'ASC' }),
+      ).toMatchObject({ sortBy, sortOrder: 'ASC' });
+    }
+  });
+
   it('validates bulk product creation and deletion input', () => {
     expect(
       createManyProductsDto.parse({

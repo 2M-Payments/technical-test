@@ -156,7 +156,7 @@ Parâmetros aceitos por `GET /api/products`:
 | `page` | `1` | Página atual |
 | `limit` | `20` | Itens por página, entre 1 e 100 |
 | `search` | — | Busca em nome e descrição |
-| `sortBy` | `createdAt` | `createdAt`, `name` ou `price` |
+| `sortBy` | `createdAt` | `createdAt`, `updatedAt`, `name`, `price` ou `enabled` (empates são desfeitos pelo ID) |
 | `sortOrder` | `DESC` | `ASC` ou `DESC` |
 
 Exemplos (com o cookie de sessão salvo em `cookies.txt`):

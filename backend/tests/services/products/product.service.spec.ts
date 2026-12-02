@@ -67,7 +67,7 @@ describe('ProductService', () => {
       meta: { limit: 20, page: 1, total: 1, totalPages: 1 },
     });
     expect(repository.findAndCount).toHaveBeenCalledWith({
-      order: { createdAt: 'DESC' },
+      order: { createdAt: 'DESC', id: 'DESC' },
       skip: 0,
       take: 20,
     });
@@ -89,7 +89,7 @@ describe('ProductService', () => {
       meta: { limit: 5, page: 2, total: 11, totalPages: 3 },
     });
     expect(repository.findAndCount).toHaveBeenCalledWith({
-      order: { price: 'ASC' },
+      order: { price: 'ASC', id: 'ASC' },
       skip: 5,
       take: 5,
       where: [
