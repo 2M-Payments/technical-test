@@ -34,7 +34,8 @@ services:
       DB_DATABASE: technical_test
       # Public URL of the app: the frontend container proxies /api here.
       BETTER_AUTH_URL: http://localhost:8080
-      TRUSTED_ORIGINS: http://localhost:8080,http://localhost:5173
+      # The app (8080), Swagger UI served by the API itself (3000) and the dev server (5173).
+      TRUSTED_ORIGINS: http://localhost:8080,http://localhost:3000,http://localhost:5173
       BETTER_AUTH_SECRET: SUSP1H9aETQylT2GoqHc9AphI0AH/QV5pkSN/HT0nk4=
     depends_on:
       mysql:
