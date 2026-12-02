@@ -14,10 +14,11 @@ const createResponse = () => {
 describe('createValidator', () => {
   it('normalizes the selected request section before continuing', () => {
     const next = rs.fn<NextFunction>();
-    const query = { page: '2' };
     const request = {} as Request;
+    // Like Express 5: every read parses the URL again into a new object.
     Object.defineProperty(request, 'query', {
-      get: () => query,
+      configurable: true,
+      get: () => ({ page: '2' }),
     });
     const { response } = createResponse();
     const validate = createValidator(
@@ -28,6 +29,20 @@ describe('createValidator', () => {
     validate(request, response, next);
 
     expect(request.query).toEqual({ page: 2 });
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it('applies schema defaults to the request body', () => {
+    const next = rs.fn<NextFunction>();
+    const request = { body: { name: 'Mouse' } } as Request;
+    const { response } = createResponse();
+    const validate = createValidator(
+      z.object({ name: z.string(), enabled: z.boolean().default(true) }),
+    );
+
+    validate(request, response, next);
+
+    expect(request.body).toEqual({ name: 'Mouse', enabled: true });
     expect(next).toHaveBeenCalledOnce();
   });
 

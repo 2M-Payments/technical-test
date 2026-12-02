@@ -23,7 +23,15 @@ export const createValidator = <TSchema extends z.ZodTypeAny>(
   return (request: Request, response: Response, next: NextFunction): void => {
     try {
       const parsed = schema.parse(request[target]);
-      Object.assign(request[target], parsed);
+
+      // Express 5 exposes `query` through a getter that re-parses the URL on
+      // every read, so the parsed value must replace the property itself.
+      Object.defineProperty(request, target, {
+        configurable: true,
+        enumerable: true,
+        value: parsed,
+        writable: true,
+      });
       next();
     } catch (error) {
       if (error instanceof z.ZodError) {
