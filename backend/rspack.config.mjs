@@ -3,6 +3,8 @@ import path from 'node:path';
 import { RunScriptWebpackPlugin } from 'run-script-webpack-plugin';
 import nodeExternals from 'webpack-node-externals';
 
+import { SwaggerPlugin } from './swagger.config';
+
 const isProd = process.env.NODE_ENV === 'production';
 
 export default defineConfig({
@@ -66,16 +68,20 @@ export default defineConfig({
     }),
   ],
   plugins: [
+    new SwaggerPlugin(),
     !isProd &&
-      new RunScriptWebpackPlugin({
-        name: 'main.js',
-        nodeArgs: ['--enable-source-maps'],
-        autoRestart: true,
-      }),
+    new RunScriptWebpackPlugin({
+      name: 'main.js',
+      nodeArgs: ['--enable-source-maps', '--import=reflect-metadata'],
+      autoRestart: true,
+    }),
   ],
   experiments: {
     outputModule: true,
   },
   devtool: isProd ? 'source-map' : 'cheap-module-source-map',
   devServer: false,
+  watchOptions: {
+    ignored: /(?:node_modules|swagger\.json)/,
+  },
 });

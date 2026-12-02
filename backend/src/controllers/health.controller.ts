@@ -14,6 +14,10 @@ export class HealthController {
    *     responses:
    *       200:
    *         description: API is available
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/HealthReport'
    */
   check(_req_: Request, res: Response): Response {
     return res.json(this.healthService.check());

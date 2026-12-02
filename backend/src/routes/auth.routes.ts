@@ -16,23 +16,20 @@ export const authRouter = Router();
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [name, email, password]
- *             properties:
- *               name:
- *                 type: string
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *                 format: password
- *                 minLength: 8
+ *             $ref: '#/components/schemas/SignUpInput'
  *     responses:
  *       200:
  *         description: Account created
- *       400:
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SignUpResponse'
+ *       422:
  *         description: Invalid registration data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *
  * /api/auth/sign-in/email:
  *   post:
@@ -43,20 +40,33 @@ export const authRouter = Router();
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [email, password]
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *                 format: password
+ *             $ref: '#/components/schemas/SignInInput'
  *     responses:
  *       200:
  *         description: Authenticated session
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SignInResponse'
  *       401:
  *         description: Invalid credentials
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *
+ * /api/auth/get-session:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Get the current user
+ *     description: Returns the current session and user, or null when no session is active.
+ *     responses:
+ *       200:
+ *         description: Current session and user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CurrentUserResponse'
  *
  * /api/auth/sign-out:
  *   post:
@@ -65,5 +75,9 @@ export const authRouter = Router();
  *     responses:
  *       200:
  *         description: Session ended
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SignOutResponse'
  */
 authRouter.all('/*splat', toNodeHandler(auth));

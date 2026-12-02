@@ -13,7 +13,7 @@ const run = async (): Promise<void> => {
       const migrations = await database.dataSource.runMigrations();
       logger.success(`${migrations.length} migration(s) applied.`);
     } catch (error) {
-      logger.error('migration failed', error);
+      logger.error('Migration failed', error);
     } finally {
       await database.disconnect();
     }

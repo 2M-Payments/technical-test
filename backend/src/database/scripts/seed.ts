@@ -18,7 +18,7 @@ const seed = async (): Promise<void> => {
       await database.dataSource.getRepository(Product).save(products);
       logger.success(`${products.length} product(s) seeded.`);
     } catch (e) {
-      logger.error('error seeding data', e);
+      logger.error('Error seeding data', e);
     } finally {
       await database.disconnect();
     }

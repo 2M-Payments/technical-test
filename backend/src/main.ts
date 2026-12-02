@@ -25,7 +25,7 @@ const bootstrap = async (): Promise<void> => {
   await database.connect();
 
   app.listen(config.get('PORT'), () => {
-    logger.info(`server is running on port ${config.get('PORT')}`);
+    logger.info(`Server is running on port ${config.get('PORT')}`);
   });
 };
 

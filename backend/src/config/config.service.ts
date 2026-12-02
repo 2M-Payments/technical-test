@@ -14,8 +14,8 @@ export class ConfigService {
     const result = environmentSchema.safeParse(process.env);
 
     if (result.error) {
-      logger.error('invalid environment variables', result.error.flatten());
-      throw new Error('invalid environment variables');
+      logger.error('Invalid environment variables', result.error.flatten());
+      throw new Error('Invalid environment variables');
     }
 
     this.environment = result.data;

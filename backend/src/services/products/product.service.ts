@@ -24,54 +24,93 @@ export class ProductService {
   }
 
   async findAll(): Promise<Product[]> {
-    return this.repository.find({ order: { createdAt: 'DESC' } });
+    logger.info('Listing products');
+
+    try {
+      const products = await this.repository.find({
+        order: { createdAt: 'DESC' },
+      });
+
+      logger.info('Listed products', { count: products.length });
+
+      return products;
+    } catch (error) {
+      logger.error('Failed to list products', error);
+      return [];
+    }
   }
 
   async findById(id: number): Promise<Product | null> {
     try {
-      logger.info('finding product by id', { id });
+      logger.info('Finding product', { id });
       const product = await this.repository.findOneBy({ id });
+
+      logger.info(product ? 'Found product' : 'Product not found', { id });
 
       return product;
     } catch (error) {
-      logger.error('finding product by id', error);
+      logger.error('Failed to find product', error);
       return null;
     }
   }
 
   async create(input: CreateProductInput): Promise<Product | null> {
     try {
-      logger.info('creating product', { input });
+      logger.info('Creating product', { name: input.name });
       const product = this.repository.create(input);
+      const createdProduct = await this.repository.save(product);
 
-      return this.repository.save(product);
+      logger.info('Created product', { id: createdProduct.id });
+
+      return createdProduct;
     } catch (error) {
-      logger.error('creating product', error);
+      logger.error('Failed to create product', error);
       return null;
     }
   }
 
   async update(id: number, input: UpdateProductInput): Promise<Product | null> {
-    const product = await this.findById(id);
+    logger.info('Updating product', { id, fields: Object.keys(input) });
 
-    if (product) {
+    try {
+      const product = await this.findById(id);
+
+      if (!product) {
+        logger.info('Product not found for update', { id });
+        return null;
+      }
+
       Object.assign(product, input);
+      const updatedProduct = await this.repository.save(product);
 
-      return this.repository.save(product);
+      logger.info('Updated product', { id: updatedProduct.id });
+
+      return updatedProduct;
+    } catch (error) {
+      logger.error('Failed to update product', error);
+      return null;
     }
-
-    return null;
   }
 
   async remove(id: number): Promise<boolean> {
-    const product = await this.findById(id);
+    logger.info('Removing product', { id });
 
-    if (product) {
+    try {
+      const product = await this.findById(id);
+
+      if (!product) {
+        logger.info('Product not found for removal', { id });
+        return false;
+      }
+
       await this.repository.remove(product);
 
-      return true;
-    }
+      logger.info('Removed product', { id });
 
-    return false;
+      return true;
+    } catch (error) {
+      logger.error('Failed to remove product', error);
+      return false;
+    }
   }
 }

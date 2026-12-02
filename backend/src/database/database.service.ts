@@ -38,10 +38,10 @@ export class DatabaseService {
     try {
       await this.dataSource.initialize();
 
-      logger.success('database connection established');
+      logger.success('Database connection established');
       return true;
     } catch (error: unknown) {
-      logger.error('database connection unavailable', error);
+      logger.error('Database connection unavailable', error);
       return false;
     }
   }

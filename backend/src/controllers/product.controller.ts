@@ -22,6 +22,10 @@ export class ProductController {
    *     responses:
    *       200:
    *         description: Product collection
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ProductCollection'
    */
   async findAll(_request: Request, response: Response): Promise<Response> {
     const data = await this.productService.findAll();
@@ -36,18 +40,26 @@ export class ProductController {
    *     tags: [Products]
    *     summary: Find a product by ID
    *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
+   *       - $ref: '#/components/parameters/ProductId'
    *     responses:
    *       200:
    *         description: Product found
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product ID
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Product not found
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async findById(request: Request, response: Response): Promise<Response> {
     const params = request.params as unknown as ProductParamsDto;
@@ -71,24 +83,20 @@ export class ProductController {
    *       content:
    *         application/json:
    *           schema:
-   *             type: object
-   *             required: [name, price]
-   *             properties:
-   *               name:
-   *                 type: string
-   *               description:
-   *                 type: string
-   *                 nullable: true
-   *               price:
-   *                 type: number
-   *                 format: double
-   *               status:
-   *                 type: string
+   *             $ref: '#/components/schemas/CreateProductInput'
    *     responses:
    *       201:
    *         description: Product created
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product data
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async create(request: Request, response: Response): Promise<Response> {
     const body = request.body as CreateProductDto;
@@ -108,24 +116,32 @@ export class ProductController {
    *     tags: [Products]
    *     summary: Update a product
    *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
+   *       - $ref: '#/components/parameters/ProductId'
    *     requestBody:
    *       required: true
    *       content:
    *         application/json:
    *           schema:
-   *             type: object
+   *             $ref: '#/components/schemas/UpdateProductInput'
    *     responses:
    *       200:
    *         description: Product updated
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/Product'
    *       400:
    *         description: Invalid product ID or data
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Product not found
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async update(request: Request, response: Response): Promise<Response> {
     const body = request.body as UpdateProductDto;
@@ -146,18 +162,22 @@ export class ProductController {
    *     tags: [Products]
    *     summary: Delete a product
    *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
+   *       - $ref: '#/components/parameters/ProductId'
    *     responses:
    *       204:
    *         description: Product deleted
    *       400:
    *         description: Invalid product ID
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       404:
    *         description: Product not found
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
   async remove(request: Request, response: Response): Promise<Response> {
     const params = request.params as unknown as ProductParamsDto;

@@ -60,6 +60,13 @@ describe('ProductService', () => {
     });
   });
 
+  it('returns an empty collection when listing products fails', async () => {
+    const { repository, service } = createService();
+    repository.find.mockRejectedValue(new Error('connection lost'));
+
+    await expect(service.findAll()).resolves.toEqual([]);
+  });
+
   it('creates a product through the repository', async () => {
     const { repository, service } = createService();
     repository.save.mockResolvedValue(product);
@@ -76,6 +83,14 @@ describe('ProductService', () => {
 
     await expect(service.update(1, { enabled: false })).resolves.toBeNull();
     expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('returns null when updating a product fails', async () => {
+    const { repository, service } = createService();
+    repository.findOneBy.mockResolvedValue(product);
+    repository.save.mockRejectedValue(new Error('connection lost'));
+
+    await expect(service.update(1, { enabled: false })).resolves.toBeNull();
   });
 
   it('finds a product by id', async () => {
@@ -103,5 +118,13 @@ describe('ProductService', () => {
       service.create({ name: 'Product', price: 10 }),
     ).resolves.toBeNull();
     expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('returns false when removing a product fails', async () => {
+    const { repository, service } = createService();
+    repository.findOneBy.mockResolvedValue(product);
+    repository.remove.mockRejectedValue(new Error('connection lost'));
+
+    await expect(service.remove(1)).resolves.toBe(false);
   });
 });

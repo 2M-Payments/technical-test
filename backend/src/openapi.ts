@@ -1,12 +1,9 @@
-import swaggerJsdoc from 'swagger-jsdoc';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-export const openApiDocument = swaggerJsdoc({
-  definition: {
-    openapi: '3.0.3',
-    info: {
-      title: 'Technical Test API',
-      version: '1.0.0',
-    },
-  },
-  apis: ['src/**/*.ts'],
-});
+export const openApiDocument = JSON.parse(
+  readFileSync(
+    path.resolve(process.cwd(), 'dist/swagger.json'),
+    'utf-8',
+  ),
+);
