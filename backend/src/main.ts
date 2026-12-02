@@ -6,17 +6,19 @@ import { container } from 'tsyringe';
 import { ConfigService } from '~/config/config.service';
 import { DatabaseService } from '~/database/database.service';
 import { authRouter, routes } from '~/routes';
+import { createCorsMiddleware } from '~/middlewares/cors.middleware';
 import { errorMiddleware } from '~/middlewares/error.middleware';
 
 const app = express();
+const config = container.resolve(ConfigService);
 
+app.use(createCorsMiddleware(config.get('TRUSTED_ORIGINS')));
 app.use('/api/auth', authRouter);
 app.use(json());
 app.use(routes);
 app.use(errorMiddleware);
 
 const bootstrap = async (): Promise<void> => {
-  const config = container.resolve(ConfigService);
   const database = container.resolve(DatabaseService);
 
   await database.connect();

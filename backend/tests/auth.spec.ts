@@ -27,6 +27,7 @@ describe('Better Auth configuration', () => {
       DB_PASSWORD: 'secret',
       DB_PORT: 3307,
       DB_USERNAME: 'app_user',
+      TRUSTED_ORIGINS: ['http://localhost:5173'],
     };
     mocks.get.mockImplementation(
       (key: keyof typeof values): (typeof values)[keyof typeof values] =>
@@ -51,6 +52,7 @@ describe('Better Auth configuration', () => {
         appName: 'Technical Test API',
         baseURL: 'http://localhost:3000',
         secret: 'a-32-character-secret-for-tests!',
+        trustedOrigins: ['http://localhost:5173'],
         database: mocks.pool,
         emailAndPassword: { enabled: true },
         session: expect.objectContaining({

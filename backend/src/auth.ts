@@ -21,6 +21,7 @@ export const auth = betterAuth({
   appName: 'Technical Test API',
   baseURL: config.get('BETTER_AUTH_URL'),
   secret: config.get('BETTER_AUTH_SECRET'),
+  trustedOrigins: config.get('TRUSTED_ORIGINS'),
   database: authDatabase,
   user: {
     modelName: 'users',

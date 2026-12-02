@@ -12,4 +12,15 @@ export const environmentSchema = z.object({
   DB_DATABASE: z.string().trim().min(1).default('technical_test'),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
+  /** Comma-separated origins (e.g. the frontend URL) allowed to call the auth API. */
+  TRUSTED_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.url())),
 });

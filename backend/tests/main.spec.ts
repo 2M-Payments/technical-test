@@ -11,6 +11,8 @@ const mocks = rs.hoisted(() => {
     authRouter: {},
     config: { get: rs.fn().mockReturnValue(4300) },
     connect: rs.fn().mockResolvedValue(true),
+    corsMiddleware: {},
+    createCorsMiddleware: rs.fn(),
     info: rs.fn(),
     jsonMiddleware: {},
     json: rs.fn(),
@@ -30,6 +32,9 @@ rs.mock('tsyringe', () => ({
 rs.mock('~/database/database.service', () => ({
   DatabaseService: class DatabaseService {},
 }));
+rs.mock('~/middlewares/cors.middleware', () => ({
+  createCorsMiddleware: mocks.createCorsMiddleware,
+}));
 rs.mock('~/routes', () => ({
   authRouter: mocks.authRouter,
   routes: mocks.routes,
@@ -38,6 +43,7 @@ rs.mock('~/routes', () => ({
 describe('API entry point', () => {
   it('mounts routers and starts after connecting to the database', async () => {
     mocks.json.mockReturnValue(mocks.jsonMiddleware);
+    mocks.createCorsMiddleware.mockReturnValue(mocks.corsMiddleware);
     mocks.app.listen.mockImplementation((_port, onListening: () => void) => {
       onListening();
     });
@@ -48,6 +54,7 @@ describe('API entry point', () => {
     await import('~/main');
     await Promise.resolve();
 
+    expect(mocks.app.use.mock.calls[0]).toEqual([mocks.corsMiddleware]);
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.jsonMiddleware);
     expect(mocks.app.use).toHaveBeenCalledWith('/api/auth', mocks.authRouter);
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.routes);

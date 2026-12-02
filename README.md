@@ -75,6 +75,7 @@ Edite o arquivo `backend/.env` com as credenciais do seu MySQL. As variáveis ob
 | `PORT` | Porta HTTP da API | `3000` |
 | `BETTER_AUTH_URL` | URL pública da API | `http://localhost:3000` |
 | `BETTER_AUTH_SECRET` | Segredo de no mínimo 32 caracteres | `openssl rand -base64 32` |
+| `TRUSTED_ORIGINS` | Origens do front-end, separadas por vírgula, liberadas no CORS e no Better Auth (opcional) | `http://localhost:5173` |
 
 Crie o banco configurado, aplique as migrações e inicie o servidor em modo de desenvolvimento:
 
