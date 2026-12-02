@@ -1,26 +1,29 @@
-# Technical Test API
+# Technical Test
 
-API REST para gerenciamento de produtos, desenvolvida como parte de um teste técnico. O projeto oferece operações de criação, consulta, atualização e remoção de produtos, além de autenticação por e-mail e senha.
+Aplicação para gerenciar produtos e localidades, desenvolvida como parte de um
+teste técnico. Tem duas partes:
+
+- **backend**: API REST com autenticação por e-mail e senha, CRUD de produtos e
+  localidades, vínculo do usuário com localidades e atualização do próprio
+  perfil.
+- **frontend**: aplicação React com login, cadastro e as telas de produtos,
+  localidades e conta.
 
 ## Tecnologias
 
-- Node.js 20.19+ ou 22.12+
-- TypeScript
-- Express 5
-- MySQL 8
-- TypeORM
-- Zod
-- Better Auth
-- Swagger / OpenAPI
-- Rstack e Rspack
-- Docker Compose
+| Parte | Tecnologias |
+| --- | --- |
+| Backend | Node.js 20.19+ ou 22.12+, TypeScript, Express 5, MySQL 8, TypeORM, Zod, Better Auth, Swagger/OpenAPI, Rspack |
+| Frontend | React 19, TypeScript, Rsbuild, React Router, Axios, Ant Design (tema claro), Tailwind CSS, Valtio |
+| Testes e qualidade | Rstest, Rslint |
+| Infraestrutura | Docker Compose, nginx |
 
 ## Estrutura
 
 ```text
 .
-├── backend/             # API, migrações e testes
-├── frontend/            # Aplicação React (produtos, localidades e autenticação)
+├── backend/             # API, migrações, seed e testes
+├── frontend/            # Aplicação React, configuração do nginx e testes
 ├── docs/INSTRUCTIONS.md # Requisitos originais do teste
 └── docker-compose.yaml  # MySQL, API e frontend (nginx)
 ```
@@ -41,11 +44,20 @@ docker compose up --build
 
 Após a inicialização:
 
-- Aplicação: `http://localhost:8080`
-- API: `http://localhost:3000`
-- Documentação interativa: `http://localhost:3000/api/docs`
-- Especificação OpenAPI: `http://localhost:3000/api/openapi.json`
-- Health check: `http://localhost:3000/health`
+| Serviço | Endereço |
+| --- | --- |
+| Aplicação | `http://localhost:8080` |
+| API | `http://localhost:3000` |
+| Documentação interativa | `http://localhost:3000/api/docs` |
+| Especificação OpenAPI | `http://localhost:3000/api/openapi.json` |
+| Health check da API | `http://localhost:3000/health` |
+| MySQL | `localhost:3306` (usuário `root`, senha `root`) |
+
+Para criar dados de exemplo:
+
+```bash
+docker compose exec backend node dist/seed.js
+```
 
 Para encerrar os serviços:
 
@@ -57,9 +69,10 @@ docker compose down
 
 ### Como o frontend é servido
 
-O frontend é servido pelo nginx, cuja configuração está em `frontend/nginx/default.conf.template`. O nginx repassa `/api` para o backend, então
-o navegador fala só com `http://localhost:8080` e o cookie de sessão do Better
-Auth é do mesmo domínio, sem CORS. Por isso, no compose,
+O frontend é servido pelo nginx, cuja configuração está em
+`frontend/nginx/default.conf.template`. O nginx repassa `/api` para o backend,
+então o navegador fala só com `http://localhost:8080` e o cookie de sessão do
+Better Auth fica no mesmo domínio, sem CORS. Por isso, no compose,
 `BETTER_AUTH_URL` é `http://localhost:8080` e esse endereço está em
 `TRUSTED_ORIGINS`. Se publicar a aplicação em outro endereço, ajuste as duas
 variáveis.
@@ -75,11 +88,11 @@ variáveis.
 
 ### Pré-requisitos
 
-- Node.js nas versões suportadas pelo projeto
+- Node.js 20.19+ ou 22.12+
 - pnpm 12
-- MySQL 8 em execução
+- MySQL 8 em execução (o serviço `mysql` do compose serve: `docker compose up -d mysql`)
 
-### Configuração
+### Backend
 
 ```bash
 cd backend
@@ -87,7 +100,7 @@ cp .env.example .env
 pnpm install
 ```
 
-Edite o arquivo `backend/.env` com as credenciais do seu MySQL. As variáveis obrigatórias são:
+Edite o arquivo `backend/.env` com as credenciais do seu MySQL:
 
 | Variável | Descrição | Exemplo |
 | --- | --- | --- |
@@ -99,7 +112,7 @@ Edite o arquivo `backend/.env` com as credenciais do seu MySQL. As variáveis ob
 | `PORT` | Porta HTTP da API | `3000` |
 | `BETTER_AUTH_URL` | URL pública da API | `http://localhost:3000` |
 | `BETTER_AUTH_SECRET` | Segredo de no mínimo 32 caracteres | `openssl rand -base64 32` |
-| `TRUSTED_ORIGINS` | Origens do front-end, separadas por vírgula, liberadas no CORS e no Better Auth (opcional) | `http://localhost:5173` |
+| `TRUSTED_ORIGINS` | Origens do frontend, separadas por vírgula, liberadas no CORS e no Better Auth (opcional) | `http://localhost:5173` |
 
 Crie o banco configurado, aplique as migrações e inicie o servidor em modo de desenvolvimento:
 
@@ -131,35 +144,9 @@ O seed pode ser executado mais de uma vez sem duplicar dados:
 Os dados são gerados com Faker usando uma semente fixa, então cada execução
 produz os mesmos registros.
 
-Com Docker, execute o seed dentro do container da API:
+### Frontend
 
-```bash
-docker compose exec backend node dist/seed.js
-```
-
-## Scripts
-
-Execute os comandos abaixo dentro de `backend/`.
-
-| Comando | Descrição |
-| --- | --- |
-| `pnpm dev` | Inicia a API em modo de desenvolvimento com recarga automática |
-| `pnpm build` | Gera os arquivos de produção em `dist/` |
-| `pnpm start` | Inicia a versão compilada |
-| `pnpm db:migrate` | Executa as migrações de produtos |
-| `pnpm auth:migrate` | Executa as migrações do Better Auth |
-| `pnpm db:seed` | Popula o banco com localidades e produtos de exemplo |
-| `pnpm test` | Executa os testes unitários |
-| `pnpm test:cov` | Executa os testes com relatório de cobertura |
-| `pnpm check` | Executa a verificação de tipos |
-| `pnpm lint` | Executa o linter |
-| `pnpm format` | Formata o código |
-
-Os comandos `db:migrate`, `auth:migrate`, `db:seed` e `start` usam os arquivos compilados; execute `pnpm build` antes deles quando necessário.
-
-## Front-end
-
-Aplicação em `frontend/`, feita com React 19, TypeScript, Rsbuild, React Router, Axios, Ant Design (tema claro) e Tailwind CSS.
+Com a API rodando em `http://localhost:3000`:
 
 ```bash
 cd frontend
@@ -168,14 +155,69 @@ pnpm install
 pnpm dev
 ```
 
-O app abre em `http://localhost:5173`. Por padrão, as chamadas vão para `/api`, que o servidor de desenvolvimento repassa para `http://localhost:3000` (altere com `API_PROXY_TARGET`). Para chamar a API direto, defina `PUBLIC_API_URL=http://localhost:3000/api` e inclua a origem do front em `TRUSTED_ORIGINS` no back-end.
+O app abre em `http://localhost:5173`. As variáveis do frontend são:
+
+| Variável | Onde | Descrição | Padrão |
+| --- | --- | --- | --- |
+| `PUBLIC_API_URL` | `frontend/.env` | URL da API vista pelo navegador | `/api` |
+| `API_PROXY_TARGET` | ambiente do `pnpm dev` | Para onde o servidor de desenvolvimento repassa `/api` | `http://localhost:3000` |
+
+Com o padrão `/api`, o servidor de desenvolvimento repassa as chamadas para a
+API, e o cookie de sessão fica no mesmo domínio. Para chamar a API direto,
+defina `PUBLIC_API_URL=http://localhost:3000/api` e inclua
+`http://localhost:5173` em `TRUSTED_ORIGINS` no backend.
+
+## Scripts
+
+### Backend
+
+Execute os comandos abaixo dentro de `backend/`.
+
+| Comando | Descrição |
+| --- | --- |
+| `pnpm dev` | Inicia a API em modo de desenvolvimento com recarga automática |
+| `pnpm build` | Gera os arquivos de produção em `dist/` |
+| `pnpm start` | Inicia a versão compilada |
+| `pnpm db:migrate` | Executa as migrações de produtos e localidades |
+| `pnpm auth:migrate` | Executa as migrações do Better Auth |
+| `pnpm db:seed` | Popula o banco com localidades e produtos de exemplo |
+| `pnpm test` | Executa os testes unitários |
+| `pnpm test:cov` | Executa os testes com relatório de cobertura |
+| `pnpm check` | Executa a verificação de tipos |
+| `pnpm lint` | Executa o linter |
+| `pnpm format` | Formata o código |
+
+Os comandos `db:migrate`, `auth:migrate`, `db:seed` e `start` usam os arquivos
+compilados; execute `pnpm build` antes deles quando necessário. O teste da
+especificação OpenAPI lê `dist/swagger.json`, gerado pelo build.
+
+### Frontend
+
+Execute os comandos abaixo dentro de `frontend/`.
 
 | Comando | Descrição |
 | --- | --- |
 | `pnpm dev` | Inicia o servidor de desenvolvimento |
 | `pnpm build` | Gera os arquivos de produção em `dist/` |
+| `pnpm preview` | Serve localmente o build de produção |
 | `pnpm test` | Executa os testes unitários |
+| `pnpm test:watch` | Executa os testes em modo de observação |
 | `pnpm lint` | Executa o linter |
+
+## Frontend
+
+### Telas
+
+| Rota | Tela |
+| --- | --- |
+| `/sign-in` e `/sign-up` | Login e cadastro com e-mail e senha. Quem já está logado é levado para os produtos. |
+| `/products` | Tabela paginada no servidor (10, 20, 50 ou 100 por página), com busca por nome ou descrição, ordenação pelos cabeçalhos Nome, Preço, Status e Criado em, e coluna de descrição. Cria e edita produtos em um modal e exclui um produto ou vários selecionados. |
+| `/localities` | Lista as localidades por nome; cria, renomeia e exclui. |
+| `/account` | Nome, e-mail (somente leitura) e localidades do usuário, salvos no mesmo formulário. |
+
+As telas internas exigem sessão. Quando a API responde `401`, por exemplo
+porque a sessão de 30 minutos expirou, o app volta para o login e limpa os
+dados carregados.
 
 ### Estrutura
 
@@ -184,7 +226,7 @@ frontend/src/
 ├── components/   # Componentes visuais por domínio: só renderizam o que o hook entrega
 ├── hooks/        # Lógica de cada tela e componente, por domínio (auth, account, products, localities, layout, common)
 ├── contexts/     # Context API para estado simples (sessão do usuário)
-├── stores/       # Valtio para estado complexo (lista paginada, seleção, filtros, localidades)
+├── stores/       # Valtio para estado complexo (produtos, localidades e localidades do usuário)
 ├── pages/        # Uma página por rota
 ├── services/     # Cliente Axios e chamadas à API
 ├── types/        # Contratos da API
@@ -196,7 +238,14 @@ frontend/src/
 └── App.tsx       # Providers: Ant Design, roteador e autenticação
 ```
 
-Os imports usam o alias `~/` para `src/`. Os estilos do Ant Design ficam na camada CSS `antd`, entre o reset do Tailwind e as classes utilitárias, para que as classes do Tailwind possam ajustar os componentes.
+- Os componentes não têm lógica: cada um recebe de um hook o que precisa
+  renderizar.
+- A sessão fica em um Context. Listas, paginação, seleção e filtros ficam em
+  stores do Valtio.
+- Os imports usam o alias `~/` para `src/`.
+- Os estilos do Ant Design ficam na camada CSS `antd`, entre o reset do
+  Tailwind e as classes utilitárias, para que as classes do Tailwind possam
+  ajustar os componentes.
 
 ## Endpoints
 
