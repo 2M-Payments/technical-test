@@ -202,6 +202,8 @@ As rotas de autenticação são disponibilizadas pelo Better Auth:
 | `GET` | `/api/auth/get-session` | Retorna a sessão atual |
 | `POST` | `/api/auth/sign-out` | Encerra a sessão atual |
 
+As sessões expiram 30 minutos após o login e não são renovadas automaticamente; depois disso é preciso entrar novamente.
+
 Consulte os formatos de requisição e resposta na documentação Swagger.
 
 ### Localidades do usuário

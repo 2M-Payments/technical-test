@@ -5,6 +5,9 @@ import { ConfigService } from '~/config/config.service';
 
 const config = new ConfigService();
 
+/** Maximum session lifetime in seconds (30 minutes). */
+export const SESSION_EXPIRES_IN = 60 * 30;
+
 export const authDatabase = createPool({
   host: config.get('DB_HOST'),
   port: config.get('DB_PORT'),
@@ -27,6 +30,9 @@ export const auth = betterAuth({
   },
   session: {
     modelName: 'sessions',
+    expiresIn: SESSION_EXPIRES_IN,
+    // Do not extend the session on activity, so it never outlives 30 minutes.
+    disableSessionRefresh: true,
   },
   token: {
     modelName: 'tokens',

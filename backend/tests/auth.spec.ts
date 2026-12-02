@@ -53,6 +53,10 @@ describe('Better Auth configuration', () => {
         secret: 'a-32-character-secret-for-tests!',
         database: mocks.pool,
         emailAndPassword: { enabled: true },
+        session: expect.objectContaining({
+          expiresIn: 1800,
+          disableSessionRefresh: true,
+        }),
       }),
     );
   });
