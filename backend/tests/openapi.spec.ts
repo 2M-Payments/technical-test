@@ -16,58 +16,85 @@ describe('OpenAPI document', () => {
         '/api/auth/sign-in/email': expect.any(Object),
         '/api/auth/sign-out': expect.any(Object),
         '/api/auth/sign-up/email': expect.any(Object),
+        '/api/localities': expect.any(Object),
+        '/api/localities/{id}': expect.any(Object),
+        '/api/products/bulk': expect.any(Object),
+        '/api/users/me/localities': expect.any(Object),
       }),
     });
   });
 
   it('references reusable schemas for every response with a body', () => {
-    const responses = [
-      openApiDocument.paths['/api/auth/sign-up/email'].post.responses,
-      openApiDocument.paths['/api/auth/sign-in/email'].post.responses,
-      openApiDocument.paths['/api/auth/get-session'].get.responses,
-      openApiDocument.paths['/api/auth/sign-out'].post.responses,
-      openApiDocument.paths['/api/products'].get.responses,
-      openApiDocument.paths['/api/products'].post.responses,
-      openApiDocument.paths['/api/products/{id}'].get.responses,
-      openApiDocument.paths['/api/products/{id}'].patch.responses,
-      openApiDocument.paths['/api/products/{id}'].delete.responses,
-      openApiDocument.paths['/api/openapi.json'].get.responses,
-      openApiDocument.paths['/health'].get.responses,
-    ];
+    for (const path of Object.values(openApiDocument.paths)) {
+      for (const operation of Object.values(path)) {
+        if (
+          !operation ||
+          typeof operation !== 'object' ||
+          !('responses' in operation)
+        ) {
+          continue;
+        }
 
-    for (const response of responses.flatMap(Object.values)) {
-      if (response.description === 'Product deleted') {
-        expect(response).not.toHaveProperty('content');
-        continue;
-      }
+        for (const [status, response] of Object.entries(operation.responses)) {
+          if (status === '204') {
+            expect(response).not.toHaveProperty('content');
+            continue;
+          }
 
-      expect(response).toMatchObject({
-        content: {
-          'application/json': {
-            schema: {
-              $ref: expect.stringMatching(/^#\/components\/schemas\//),
+          expect(response).toMatchObject({
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: expect.stringMatching(/^#\/components\/schemas\//),
+                },
+              },
             },
-          },
-        },
-      });
+          });
+        }
+      }
     }
 
     expect(openApiDocument.components).toMatchObject({
       parameters: {
         ProductId: expect.any(Object),
+        LocalityId: expect.any(Object),
+      },
+      securitySchemes: {
+        cookieAuth: {
+          in: 'cookie',
+          name: 'session_token',
+          type: 'apiKey',
+        },
       },
       schemas: {
         AuthSession: expect.any(Object),
         AuthUser: expect.any(Object),
+        AuthErrorResponse: expect.any(Object),
         CurrentUserResponse: expect.any(Object),
         ErrorResponse: expect.any(Object),
         HealthReport: expect.any(Object),
+        Locality: expect.any(Object),
+        LocalityCollection: expect.any(Object),
         OpenApiDocument: expect.any(Object),
+        CreateManyProductsInput: expect.any(Object),
+        CreateManyProductsResponse: expect.any(Object),
+        DeleteManyProductsInput: expect.any(Object),
+        DeleteManyProductsResponse: expect.any(Object),
         Product: expect.any(Object),
         PaginatedProducts: expect.any(Object),
         SignInResponse: expect.any(Object),
         SignOutResponse: expect.any(Object),
         SignUpResponse: expect.any(Object),
+        UpdateUserLocalitiesResponse: expect.any(Object),
+      },
+    });
+
+    expect(
+      openApiDocument.components.schemas.UpdateLocalityInput,
+    ).toMatchObject({
+      minProperties: 1,
+      properties: {
+        name: { minLength: 1, type: 'string' },
       },
     });
   });

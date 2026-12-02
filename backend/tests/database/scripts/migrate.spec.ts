@@ -62,7 +62,7 @@ describe('migrate script', () => {
 
     await executeScript();
 
-    expect(mocks.error).toHaveBeenCalledWith('migration failed', error);
+    expect(mocks.error).toHaveBeenCalledWith('Migration failed', error);
     expect(mocks.disconnect).toHaveBeenCalledOnce();
   });
 });

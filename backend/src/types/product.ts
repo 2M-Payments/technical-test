@@ -1,6 +1,8 @@
 import type { Product } from '~/database/entities/product.entity';
 import type {
+  createManyProductsDto,
   createProductDto,
+  deleteManyProductsDto,
   paginateProductsQueryDto,
   productParamsDto,
 } from '~/dtos/product.dto';
@@ -16,6 +18,8 @@ import type { z } from 'zod';
  * @public
  */
 export type CreateProductDto = z.infer<typeof createProductDto>;
+export type CreateManyProductsDto = z.infer<typeof createManyProductsDto>;
+export type DeleteManyProductsDto = z.infer<typeof deleteManyProductsDto>;
 
 /**
  * Partial input accepted when updating a product.

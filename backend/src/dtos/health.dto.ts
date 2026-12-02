@@ -7,6 +7,8 @@ export type { HealthReport } from '~/types/api';
  *     HealthReport:
  *       type: object
  *       required: [status]
+ *       example:
+ *         status: ok
  *       properties:
  *         status:
  *           type: string

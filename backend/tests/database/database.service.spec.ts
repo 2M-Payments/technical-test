@@ -15,6 +15,7 @@ rs.mock('typeorm', () => {
     Entity: entityDecorator,
     Index: entityDecorator,
     PrimaryGeneratedColumn: entityDecorator,
+    PrimaryColumn: entityDecorator,
     Table: class {},
     UpdateDateColumn: entityDecorator,
   };

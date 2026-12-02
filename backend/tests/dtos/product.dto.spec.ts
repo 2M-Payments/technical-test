@@ -1,6 +1,10 @@
 import { describe, expect, it } from '@rstest/core';
 
-import { paginateProductsQueryDto } from '~/dtos/product.dto';
+import {
+  createManyProductsDto,
+  deleteManyProductsDto,
+  paginateProductsQueryDto,
+} from '~/dtos/product.dto';
 
 describe('paginateProductsQueryDto', () => {
   it('applies pagination and sorting defaults', () => {
@@ -10,6 +14,23 @@ describe('paginateProductsQueryDto', () => {
       sortBy: 'createdAt',
       sortOrder: 'DESC',
     });
+  });
+
+  it('validates bulk product creation and deletion input', () => {
+    expect(
+      createManyProductsDto.parse({
+        products: [{ name: 'Product', price: 10 }],
+      }),
+    ).toEqual({
+      products: [{ enabled: true, name: 'Product', price: 10 }],
+    });
+    expect(deleteManyProductsDto.parse({ ids: ['1', 2] })).toEqual({
+      ids: [1, 2],
+    });
+    expect(createManyProductsDto.safeParse({ products: [] }).success).toBe(
+      false,
+    );
+    expect(deleteManyProductsDto.safeParse({ ids: [] }).success).toBe(false);
   });
 
   it('rejects invalid pagination and sorting values', () => {

@@ -2,10 +2,7 @@ import { describe, expect, it, rs } from '@rstest/core';
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 
-import {
-  createValidator,
-  getValidatedRequestData,
-} from '~/middlewares/validator.middleware';
+import { createValidator } from '~/middlewares/validator.middleware';
 
 const createResponse = () => {
   const json = rs.fn();
@@ -17,9 +14,10 @@ const createResponse = () => {
 describe('createValidator', () => {
   it('normalizes the selected request section before continuing', () => {
     const next = rs.fn<NextFunction>();
+    const query = { page: '2' };
     const request = {} as Request;
     Object.defineProperty(request, 'query', {
-      get: () => ({ page: '2' }),
+      get: () => query,
     });
     const { response } = createResponse();
     const validate = createValidator(
@@ -29,7 +27,7 @@ describe('createValidator', () => {
 
     validate(request, response, next);
 
-    expect(getValidatedRequestData(request, 'query')).toEqual({ page: 2 });
+    expect(request.query).toEqual({ page: 2 });
     expect(next).toHaveBeenCalledOnce();
   });
 

@@ -28,9 +28,8 @@ describe('Product entity', () => {
       unsigned: true,
     });
     expect(decorators.Column).toHaveBeenCalledWith({
-      type: 'varchar',
-      length: 50,
-      default: 'active',
+      type: 'boolean',
+      default: true,
     });
   });
 });

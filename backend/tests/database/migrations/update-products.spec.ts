@@ -3,6 +3,8 @@ import type { QueryRunner } from 'typeorm';
 
 import { CreateProducts1735689600000 } from '~/database/migrations/1735689600000-create-products';
 import { UpdateProducts1796173369828 } from '~/database/migrations/1796173369828-update-products';
+import { CreateLocalities1796173370000 } from '~/database/migrations/1796173370000-create-localities';
+import { CreateUserLocalities1796173380000 } from '~/database/migrations/1796173380000-create-user-localities';
 import { migrations } from '~/database/migrations';
 
 const normalize = (sql: string): string => sql.replace(/\s+/g, ' ').trim();
@@ -40,6 +42,8 @@ describe('UpdateProducts1796173369828', () => {
     expect(migrations).toEqual([
       CreateProducts1735689600000,
       UpdateProducts1796173369828,
+      CreateLocalities1796173370000,
+      CreateUserLocalities1796173380000,
     ]);
   });
 });

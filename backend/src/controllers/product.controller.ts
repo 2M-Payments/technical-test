@@ -2,10 +2,11 @@ import type { Request, Response } from 'express';
 import { injectable } from 'tsyringe';
 
 import { HttpRequestError } from '~/handler/error.handler';
-import { getValidatedRequestData } from '~/middlewares/validator.middleware';
 import { ProductService } from '~/services/products/product.service';
 import type {
+  CreateManyProductsDto,
   CreateProductDto,
+  DeleteManyProductsDto,
   PaginateProductsQueryDto,
   ProductParamsDto,
   UpdateProductDto,
@@ -36,10 +37,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/PaginatedProducts'
    */
   async paginate(request: Request, response: Response): Promise<Response> {
-    const query = getValidatedRequestData<PaginateProductsQueryDto>(
-      request,
-      'query',
-    );
+    const query = request.query as unknown as PaginateProductsQueryDto;
     const data = await this.productService.paginate(query);
 
     return response.json(data);
@@ -74,7 +72,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async findById(request: Request, response: Response): Promise<Response> {
-    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
+    const params = request.params as unknown as ProductParamsDto;
     const product = await this.productService.findById(params.id);
 
     if (product) {
@@ -111,7 +109,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async create(request: Request, response: Response): Promise<Response> {
-    const body = getValidatedRequestData<CreateProductDto>(request, 'body');
+    const body = request.body as CreateProductDto;
     const product = await this.productService.create(body);
 
     if (product) {
@@ -119,6 +117,37 @@ export class ProductController {
     }
 
     throw new HttpRequestError('Product could not be created.', 400);
+  }
+
+  /**
+   * @openapi
+   * /api/products/bulk:
+   *   post:
+   *     tags: [Products]
+   *     summary: Create products in bulk
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/CreateManyProductsInput'
+   *     responses:
+   *       201:
+   *         description: Products created
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/CreateManyProductsResponse'
+   */
+  async createMany(request: Request, response: Response): Promise<Response> {
+    const input = request.body as CreateManyProductsDto;
+    const products = await this.productService.createMany(input);
+
+    if (products) {
+      return response.status(201).json(products);
+    }
+
+    throw new HttpRequestError('Products could not be created.', 400);
   }
 
   /**
@@ -156,8 +185,8 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async update(request: Request, response: Response): Promise<Response> {
-    const body = getValidatedRequestData<UpdateProductDto>(request, 'body');
-    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
+    const body = request.body as UpdateProductDto;
+    const params = request.params as unknown as ProductParamsDto;
     const product = await this.productService.update(params.id, body);
 
     if (product) {
@@ -192,7 +221,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async remove(request: Request, response: Response): Promise<Response> {
-    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
+    const params = request.params as unknown as ProductParamsDto;
     const isRemoved = await this.productService.remove(params.id);
 
     if (isRemoved) {
@@ -200,5 +229,36 @@ export class ProductController {
     }
 
     throw new HttpRequestError('Product not found.', 404);
+  }
+
+  /**
+   * @openapi
+   * /api/products/bulk:
+   *   delete:
+   *     tags: [Products]
+   *     summary: Delete products in bulk
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/DeleteManyProductsInput'
+   *     responses:
+   *       200:
+   *         description: Number of products deleted
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/DeleteManyProductsResponse'
+   */
+  async removeMany(request: Request, response: Response): Promise<Response> {
+    const input = request.body as DeleteManyProductsDto;
+    const deleted = await this.productService.removeMany(input);
+
+    if (!!deleted) {
+      return response.json({ deleted });
+    }
+
+    throw new HttpRequestError('Products could not be deleted.', 400);
   }
 }

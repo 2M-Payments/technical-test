@@ -5,7 +5,9 @@ const mocks = rs.hoisted(() => ({
   authRouter: {},
   documentationRouter: {},
   healthRouter: {},
+  localityRouter: {},
   productRouter: {},
+  userRouter: {},
   use: rs.fn(),
 }));
 
@@ -17,18 +19,26 @@ rs.mock('~/routes/docs.routes', () => ({
 rs.mock('~/routes/health.routes', () => ({
   healthRouter: mocks.healthRouter,
 }));
+rs.mock('~/routes/locality.routes', () => ({
+  localityRouter: mocks.localityRouter,
+}));
 rs.mock('~/routes/product.routes', () => ({
   productRouter: mocks.productRouter,
+}));
+rs.mock('~/routes/user.routes', () => ({
+  userRouter: mocks.userRouter,
 }));
 
 import { authRouter, routes } from '~/routes';
 
 describe('routes', () => {
-  it('mounts documentation, product, and health routes while exposing the auth router', () => {
+  it('mounts documentation, product, locality, user, and health routes while exposing the auth router', () => {
     expect(authRouter).toBe(mocks.authRouter);
     expect(routes).toEqual({ use: mocks.use });
     expect(mocks.use).toHaveBeenCalledWith('/api', mocks.documentationRouter);
     expect(mocks.use).toHaveBeenCalledWith('/api', mocks.productRouter);
+    expect(mocks.use).toHaveBeenCalledWith('/api', mocks.localityRouter);
+    expect(mocks.use).toHaveBeenCalledWith('/api', mocks.userRouter);
     expect(mocks.use).toHaveBeenCalledWith(mocks.healthRouter);
   });
 });

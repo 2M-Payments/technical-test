@@ -33,6 +33,7 @@ const product = {
 const createService = () => {
   const repository = {
     create: rs.fn().mockReturnValue(product),
+    delete: rs.fn(),
     findAndCount: rs.fn(),
     findOneBy: rs.fn(),
     remove: rs.fn(),
@@ -125,6 +126,23 @@ describe('ProductService', () => {
     expect(repository.save).toHaveBeenCalledWith(product);
   });
 
+  it('creates multiple products through the repository', async () => {
+    const { repository, service } = createService();
+    const products = [product, { ...product, id: 2 }];
+    repository.create.mockReturnValue(products);
+    repository.save.mockResolvedValue(products);
+    const input = {
+      products: [
+        { name: 'Product', price: 10 },
+        { name: 'Another product', price: 20 },
+      ],
+    };
+
+    await expect(service.createMany(input)).resolves.toEqual(products);
+    expect(repository.create).toHaveBeenCalledWith(input.products);
+    expect(repository.save).toHaveBeenCalledWith(products);
+  });
+
   it('returns null without saving when the product does not exist', async () => {
     const { repository, service } = createService();
     repository.findOneBy.mockResolvedValue(null);
@@ -174,5 +192,13 @@ describe('ProductService', () => {
     repository.remove.mockRejectedValue(new Error('connection lost'));
 
     await expect(service.remove(1)).resolves.toBe(false);
+  });
+
+  it('deletes multiple products and returns the affected count', async () => {
+    const { repository, service } = createService();
+    repository.delete.mockResolvedValue({ affected: 2 });
+
+    await expect(service.removeMany({ ids: [1, 2] })).resolves.toBe(2);
+    expect(repository.delete).toHaveBeenCalledWith([1, 2]);
   });
 });

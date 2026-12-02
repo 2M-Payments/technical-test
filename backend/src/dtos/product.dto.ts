@@ -7,6 +7,14 @@ import { z } from 'zod';
  *     Product:
  *       type: object
  *       required: [id, name, description, price, enabled, createdAt, updatedAt]
+ *       example:
+ *         id: 1
+ *         name: Wireless headphones
+ *         description: Noise-cancelling over-ear headphones
+ *         price: 299.9
+ *         enabled: true
+ *         createdAt: '2026-12-02T12:00:00.000Z'
+ *         updatedAt: '2026-12-02T12:00:00.000Z'
  *       properties:
  *         id:
  *           type: integer
@@ -35,6 +43,11 @@ import { z } from 'zod';
  *     ProductPaginationMeta:
  *       type: object
  *       required: [page, limit, total, totalPages]
+ *       example:
+ *         page: 1
+ *         limit: 20
+ *         total: 1
+ *         totalPages: 1
  *       properties:
  *         page:
  *           type: integer
@@ -52,6 +65,20 @@ import { z } from 'zod';
  *     PaginatedProducts:
  *       type: object
  *       required: [data, meta]
+ *       example:
+ *         data:
+ *           - id: 1
+ *             name: Wireless headphones
+ *             description: Noise-cancelling over-ear headphones
+ *             price: 299.9
+ *             enabled: true
+ *             createdAt: '2026-12-02T12:00:00.000Z'
+ *             updatedAt: '2026-12-02T12:00:00.000Z'
+ *         meta:
+ *           page: 1
+ *           limit: 20
+ *           total: 1
+ *           totalPages: 1
  *       properties:
  *         data:
  *           type: array
@@ -82,11 +109,68 @@ import { z } from 'zod';
  *         - $ref: '#/components/schemas/ProductInput'
  *         - type: object
  *           required: [name, price]
+ *       example:
+ *         name: Wireless headphones
+ *         description: Noise-cancelling over-ear headphones
+ *         price: 299.9
+ *         enabled: true
  *     UpdateProductInput:
  *       allOf:
  *         - $ref: '#/components/schemas/ProductInput'
  *         - type: object
  *           minProperties: 1
+ *       example:
+ *         price: 279.9
+ *     CreateManyProductsInput:
+ *       type: object
+ *       required: [products]
+ *       example:
+ *         products:
+ *           - name: Wireless headphones
+ *             price: 299.9
+ *           - name: USB-C cable
+ *             price: 29.9
+ *       properties:
+ *         products:
+ *           type: array
+ *           minItems: 1
+ *           maxItems: 100
+ *           items:
+ *             $ref: '#/components/schemas/CreateProductInput'
+ *     CreateManyProductsResponse:
+ *       type: array
+ *       items:
+ *         $ref: '#/components/schemas/Product'
+ *       example:
+ *         - id: 1
+ *           name: Wireless headphones
+ *           description: null
+ *           price: 299.9
+ *           enabled: true
+ *           createdAt: '2026-12-02T12:00:00.000Z'
+ *           updatedAt: '2026-12-02T12:00:00.000Z'
+ *     DeleteManyProductsInput:
+ *       type: object
+ *       required: [ids]
+ *       example:
+ *         ids: [1, 2]
+ *       properties:
+ *         ids:
+ *           type: array
+ *           minItems: 1
+ *           maxItems: 100
+ *           items:
+ *             type: integer
+ *             minimum: 1
+ *     DeleteManyProductsResponse:
+ *       type: object
+ *       required: [deleted]
+ *       example:
+ *         deleted: 2
+ *       properties:
+ *         deleted:
+ *           type: integer
+ *           minimum: 0
  *   parameters:
  *     ProductId:
  *       in: path
@@ -137,6 +221,14 @@ export const createProductDto = z.object({
   description: z.string().trim().max(65535).optional(),
   price: z.coerce.number().positive().max(99_999_999.99),
   enabled: z.boolean().default(true).optional(),
+});
+
+export const createManyProductsDto = z.object({
+  products: z.array(createProductDto).min(1).max(100),
+});
+
+export const deleteManyProductsDto = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1).max(100),
 });
 
 export const updateProductDto = createProductDto

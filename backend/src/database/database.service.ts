@@ -3,7 +3,9 @@ import { DataSource } from 'typeorm';
 import { singleton } from 'tsyringe';
 
 import { ConfigService } from '~/config/config.service';
+import { Locality } from '~/database/entities/locality.entity';
 import { Product } from '~/database/entities/product.entity';
+import { UserLocality } from '~/database/entities/user-locality.entity';
 import { migrations } from '~/database/migrations';
 
 @singleton()
@@ -18,7 +20,7 @@ export class DatabaseService {
       username: config.get('DB_USERNAME'),
       password: config.get('DB_PASSWORD'),
       database: config.get('DB_DATABASE'),
-      entities: [Product],
+      entities: [Product, Locality, UserLocality],
       migrations,
       migrationsTableName: 'typeorm_migrations',
       synchronize: false,

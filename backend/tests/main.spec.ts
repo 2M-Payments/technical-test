@@ -53,6 +53,6 @@ describe('API entry point', () => {
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.routes);
     expect(mocks.connect).toHaveBeenCalledOnce();
     expect(mocks.app.listen).toHaveBeenCalledWith(4300, expect.any(Function));
-    expect(mocks.info).toHaveBeenCalledWith('server is running on port 4300');
+    expect(mocks.info).toHaveBeenCalledWith('Server is running on port 4300');
   });
 });

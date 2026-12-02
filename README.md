@@ -1,0 +1,217 @@
+# Technical Test API
+
+API REST para gerenciamento de produtos, desenvolvida como parte de um teste técnico. O projeto oferece operações de criação, consulta, atualização e remoção de produtos, além de autenticação por e-mail e senha.
+
+## Tecnologias
+
+- Node.js 20.19+ ou 22.12+
+- TypeScript
+- Express 5
+- MySQL 8
+- TypeORM
+- Zod
+- Better Auth
+- Swagger / OpenAPI
+- Rstack e Rspack
+- Docker Compose
+
+## Estrutura
+
+```text
+.
+├── backend/             # API, migrações e testes
+├── docs/INSTRUCTIONS.md # Requisitos originais do teste
+└── docker-compose.yaml  # Ambiente da API e MySQL
+```
+
+## Executar com Docker
+
+É a forma mais rápida de iniciar a aplicação. O Docker Compose cria o banco MySQL, compila a API e executa automaticamente as migrações de autenticação e do banco.
+
+```bash
+docker compose up --build
+```
+
+Após a inicialização:
+
+- API: `http://localhost:3000`
+- Documentação interativa: `http://localhost:3000/api/docs`
+- Especificação OpenAPI: `http://localhost:3000/api/openapi.json`
+- Health check: `http://localhost:3000/health`
+
+Para encerrar os serviços:
+
+```bash
+docker compose down
+```
+
+> Os dados do MySQL são mantidos no volume `mysql_data`. Para removê-los também, execute `docker compose down -v`.
+
+## Executar localmente
+
+### Pré-requisitos
+
+- Node.js nas versões suportadas pelo projeto
+- pnpm 12
+- MySQL 8 em execução
+
+### Configuração
+
+```bash
+cd backend
+cp .env.example .env
+pnpm install
+```
+
+Edite o arquivo `backend/.env` com as credenciais do seu MySQL. As variáveis obrigatórias são:
+
+| Variável | Descrição | Exemplo |
+| --- | --- | --- |
+| `DB_HOST` | Host do MySQL | `localhost` |
+| `DB_PORT` | Porta do MySQL | `3306` |
+| `DB_USERNAME` | Usuário do banco | `root` |
+| `DB_PASSWORD` | Senha do banco | `sua-senha` |
+| `DB_DATABASE` | Nome do banco | `technical_test` |
+| `PORT` | Porta HTTP da API | `3000` |
+| `BETTER_AUTH_URL` | URL pública da API | `http://localhost:3000` |
+| `BETTER_AUTH_SECRET` | Segredo de no mínimo 32 caracteres | `openssl rand -base64 32` |
+
+Crie o banco configurado, aplique as migrações e inicie o servidor em modo de desenvolvimento:
+
+```bash
+pnpm build
+pnpm auth:migrate
+pnpm db:migrate
+pnpm dev
+```
+
+O comando `pnpm dev` recompila o projeto e reinicia o processo da API ao detectar alterações.
+
+## Scripts
+
+Execute os comandos abaixo dentro de `backend/`.
+
+| Comando | Descrição |
+| --- | --- |
+| `pnpm dev` | Inicia a API em modo de desenvolvimento com recarga automática |
+| `pnpm build` | Gera os arquivos de produção em `dist/` |
+| `pnpm start` | Inicia a versão compilada |
+| `pnpm db:migrate` | Executa as migrações de produtos |
+| `pnpm auth:migrate` | Executa as migrações do Better Auth |
+| `pnpm seed` | Popula o banco com produtos de exemplo |
+| `pnpm test` | Executa os testes unitários |
+| `pnpm test:cov` | Executa os testes com relatório de cobertura |
+| `pnpm check` | Executa a verificação de tipos |
+| `pnpm lint` | Executa o linter |
+| `pnpm format` | Formata o código |
+
+Os comandos `db:migrate`, `auth:migrate`, `seed` e `start` usam os arquivos compilados; execute `pnpm build` antes deles quando necessário.
+
+## Endpoints
+
+### Produtos
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/products` | Lista produtos com paginação, busca e ordenação |
+| `POST` | `/api/products` | Cria um produto |
+| `GET` | `/api/products/:id` | Busca um produto pelo ID |
+| `PATCH` | `/api/products/:id` | Atualiza um produto |
+| `DELETE` | `/api/products/:id` | Remove um produto |
+| `POST` | `/api/products/bulk` | Cria até 100 produtos por requisição |
+| `DELETE` | `/api/products/bulk` | Remove até 100 produtos por ID |
+
+Parâmetros aceitos por `GET /api/products`:
+
+| Parâmetro | Padrão | Descrição |
+| --- | --- | --- |
+| `page` | `1` | Página atual |
+| `limit` | `20` | Itens por página, entre 1 e 100 |
+| `search` | — | Busca em nome e descrição |
+| `sortBy` | `createdAt` | `createdAt`, `name` ou `price` |
+| `sortOrder` | `DESC` | `ASC` ou `DESC` |
+
+Exemplos:
+
+```bash
+# Criar um produto
+curl -X POST http://localhost:3000/api/products \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Fone sem fio",
+    "description": "Fone com cancelamento de ruído",
+    "price": 299.90,
+    "enabled": true
+  }'
+
+# Listar produtos
+curl 'http://localhost:3000/api/products?page=1&limit=20&search=fone'
+
+# Atualizar um produto
+curl -X PATCH http://localhost:3000/api/products/1 \
+  -H 'Content-Type: application/json' \
+  -d '{ "price": 279.90 }'
+
+# Remover um produto
+curl -X DELETE http://localhost:3000/api/products/1
+```
+
+### Localidades
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/localities` | Lista todas as localidades |
+| `POST` | `/api/localities` | Cria uma localidade |
+| `GET` | `/api/localities/:id` | Busca uma localidade pelo ID |
+| `PATCH` | `/api/localities/:id` | Atualiza uma localidade |
+| `DELETE` | `/api/localities/:id` | Remove uma localidade |
+
+### Autenticação
+
+As rotas de autenticação são disponibilizadas pelo Better Auth:
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/auth/sign-up/email` | Cria uma conta com e-mail e senha |
+| `POST` | `/api/auth/sign-in/email` | Inicia uma sessão |
+| `GET` | `/api/auth/get-session` | Retorna a sessão atual |
+| `POST` | `/api/auth/sign-out` | Encerra a sessão atual |
+
+Consulte os formatos de requisição e resposta na documentação Swagger.
+
+### Localidades do usuário
+
+Usuários autenticados podem substituir suas localidades pelo endpoint abaixo. A
+sessão atual é identificada pelo cookie do Better Auth; não é possível informar
+ou alterar o ID de outro usuário.
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `PUT` | `/api/users/me/localities` | Define as localidades do usuário autenticado |
+
+```json
+{ "localityIds": [1, 2] }
+```
+
+## Saúde da aplicação
+
+```bash
+curl http://localhost:3000/health
+```
+
+Resposta esperada:
+
+```json
+{ "status": "ok" }
+```
+
+## Qualidade
+
+O projeto possui testes unitários para rotas, controllers, serviços, DTOs, middlewares, entidades e migrações. Antes de enviar alterações, execute:
+
+```bash
+cd backend
+pnpm check
+pnpm lint
+pnpm test
+```

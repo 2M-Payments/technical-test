@@ -87,7 +87,7 @@ describe('seed script', () => {
 
     await executeScript();
 
-    expect(mocks.error).toHaveBeenCalledWith('error seeding data', error);
+    expect(mocks.error).toHaveBeenCalledWith('Error seeding data', error);
     expect(mocks.disconnect).toHaveBeenCalledOnce();
     expect(mocks.exit).toHaveBeenCalledWith(0);
   });

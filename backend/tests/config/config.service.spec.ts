@@ -29,6 +29,6 @@ describe('ConfigService', () => {
     rs.stubEnv('BETTER_AUTH_SECRET', 'a-32-character-secret-for-tests!');
     rs.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
 
-    expect(() => new ConfigService()).toThrow('invalid environment variables');
+    expect(() => new ConfigService()).toThrow('Invalid environment variables');
   });
 });

@@ -4,6 +4,7 @@ import { describe, expect, it, rs } from '@rstest/core';
 const mocks = rs.hoisted(() => {
   const bodyMiddleware = {};
   const create = rs.fn();
+  const createMany = rs.fn();
   const createValidator = rs.fn((_: unknown, target?: string) => {
     if (target === 'params') {
       return {};
@@ -23,13 +24,23 @@ const mocks = rs.hoisted(() => {
   const patch = rs.fn();
   const post = rs.fn();
   const remove = rs.fn();
+  const removeMany = rs.fn();
   const update = rs.fn();
-  const controller = { create, findById, paginate, remove, update };
+  const controller = {
+    create,
+    createMany,
+    findById,
+    paginate,
+    remove,
+    removeMany,
+    update,
+  };
   const resolve = rs.fn().mockReturnValue(controller);
 
   return {
     bodyMiddleware,
     create,
+    createMany,
     createValidator,
     deleteProduct,
     findById,
@@ -39,6 +50,7 @@ const mocks = rs.hoisted(() => {
     patch,
     post,
     remove,
+    removeMany,
     resolve,
     update,
   };
@@ -71,7 +83,7 @@ describe('productRouter', () => {
       post: mocks.post,
     });
     expect(mocks.resolve).toHaveBeenCalledOnce();
-    expect(mocks.createValidator).toHaveBeenCalledTimes(4);
+    expect(mocks.createValidator).toHaveBeenCalledTimes(6);
     expect(mocks.get).toHaveBeenCalledWith(
       '/products',
       expect.any(Object),
@@ -79,6 +91,11 @@ describe('productRouter', () => {
     );
     expect(mocks.post).toHaveBeenCalledWith(
       '/products',
+      mocks.bodyMiddleware,
+      expect.any(Function),
+    );
+    expect(mocks.post).toHaveBeenCalledWith(
+      '/products/bulk',
       mocks.bodyMiddleware,
       expect.any(Function),
     );
@@ -90,6 +107,11 @@ describe('productRouter', () => {
     expect(mocks.patch).toHaveBeenCalledWith(
       '/products/:id',
       expect.any(Object),
+      mocks.bodyMiddleware,
+      expect.any(Function),
+    );
+    expect(mocks.deleteProduct).toHaveBeenCalledWith(
+      '/products/bulk',
       mocks.bodyMiddleware,
       expect.any(Function),
     );

@@ -6,7 +6,9 @@ import 'reflect-metadata';
 import { DatabaseService } from '~/database/database.service';
 import { Product } from '~/database/entities/product.entity';
 import type {
+  CreateManyProductsDto,
   CreateProductDto,
+  DeleteManyProductsDto,
   PaginatedProducts,
   PaginateProductsQueryDto,
   UpdateProductDto,
@@ -101,6 +103,20 @@ export class ProductService {
     }
   }
 
+  async createMany(input: CreateManyProductsDto): Promise<Product[] | null> {
+    try {
+      const products = this.repository.create(input.products);
+      const createdProducts = await this.repository.save(products);
+
+      logger.info('Created products', { count: createdProducts.length });
+
+      return createdProducts;
+    } catch (error) {
+      logger.error('Failed to create products', error);
+      return null;
+    }
+  }
+
   async update(id: number, input: UpdateProductDto): Promise<Product | null> {
     try {
       const product = await this.findById(id);
@@ -137,6 +153,20 @@ export class ProductService {
     } catch (error) {
       logger.error('Failed to remove product', error);
       return false;
+    }
+  }
+
+  async removeMany(input: DeleteManyProductsDto): Promise<number | null> {
+    try {
+      const result = await this.repository.delete(input.ids);
+      const deleted = result.affected ?? 0;
+
+      logger.info('Removed products', { count: deleted });
+
+      return deleted;
+    } catch (error) {
+      logger.error('Failed to remove products', error);
+      return null;
     }
   }
 }

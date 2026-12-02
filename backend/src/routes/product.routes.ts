@@ -3,7 +3,9 @@ import { container } from 'tsyringe';
 
 import { ProductController } from '~/controllers/product.controller';
 import {
+  createManyProductsDto,
   createProductDto,
+  deleteManyProductsDto,
   paginateProductsQueryDto,
   productParamsDto,
   updateProductDto,
@@ -13,6 +15,8 @@ import { createValidator } from '~/middlewares/validator.middleware';
 const productController = container.resolve(ProductController);
 
 const validateCreateProduct = createValidator(createProductDto);
+const validateCreateManyProducts = createValidator(createManyProductsDto);
+const validateDeleteManyProducts = createValidator(deleteManyProductsDto);
 const validateProductParams = createValidator(productParamsDto, 'params');
 const validatePaginationQuery = createValidator(
   paginateProductsQueryDto,
@@ -32,16 +36,26 @@ productRouter.post(
   validateCreateProduct,
   productController.create.bind(productController),
 );
+productRouter.post(
+  '/products/bulk',
+  validateCreateManyProducts,
+  productController.createMany.bind(productController),
+);
 productRouter.get(
   '/products/:id',
   validateProductParams,
-  productController.findById,
+  productController.findById.bind(productController),
 );
 productRouter.patch(
   '/products/:id',
   validateProductParams,
   validateUpdateProduct,
   productController.update.bind(productController),
+);
+productRouter.delete(
+  '/products/bulk',
+  validateDeleteManyProducts,
+  productController.removeMany.bind(productController),
 );
 productRouter.delete(
   '/products/:id',

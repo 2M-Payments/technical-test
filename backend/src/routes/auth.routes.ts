@@ -29,7 +29,7 @@ export const authRouter = Router();
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *               $ref: '#/components/schemas/AuthErrorResponse'
  *
  * /api/auth/sign-in/email:
  *   post:
@@ -53,7 +53,7 @@ export const authRouter = Router();
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *               $ref: '#/components/schemas/AuthErrorResponse'
  *
  * /api/auth/get-session:
  *   get:
