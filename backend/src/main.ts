@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-import { configure } from '@nathan3boss/exval';
 import express, { json } from 'express';
 import { logger } from '@rsbuild/core';
 import { container } from 'tsyringe';
@@ -8,8 +7,6 @@ import { ConfigService } from '~/config/config.service';
 import { DatabaseService } from '~/database/database.service';
 import { authRouter, routes } from '~/routes';
 import { errorMiddleware } from '~/middlewares/error.middleware';
-
-configure({ validationMessage: 'Fields are required.' });
 
 const app = express();
 

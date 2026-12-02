@@ -64,7 +64,7 @@ describe('OpenAPI document', () => {
         HealthReport: expect.any(Object),
         OpenApiDocument: expect.any(Object),
         Product: expect.any(Object),
-        ProductCollection: expect.any(Object),
+        PaginatedProducts: expect.any(Object),
         SignInResponse: expect.any(Object),
         SignOutResponse: expect.any(Object),
         SignUpResponse: expect.any(Object),

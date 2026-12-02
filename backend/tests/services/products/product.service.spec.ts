@@ -12,6 +12,7 @@ rs.mock('typeorm', () => {
     Column: decorator,
     CreateDateColumn: decorator,
     Entity: decorator,
+    Like: rs.fn((value: string) => ({ value })),
     PrimaryGeneratedColumn: decorator,
     UpdateDateColumn: decorator,
   };
@@ -32,7 +33,7 @@ const product = {
 const createService = () => {
   const repository = {
     create: rs.fn().mockReturnValue(product),
-    find: rs.fn(),
+    findAndCount: rs.fn(),
     findOneBy: rs.fn(),
     remove: rs.fn(),
     save: rs.fn(),
@@ -50,21 +51,68 @@ describe('ProductService', () => {
     rs.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
-  it('lists products from the repository in descending creation order', async () => {
+  it('paginates products from the repository in descending creation order', async () => {
     const { repository, service } = createService();
-    repository.find.mockResolvedValue([product]);
+    repository.findAndCount.mockResolvedValue([[product], 1]);
+    const query = {
+      limit: 20,
+      page: 1,
+      sortBy: 'createdAt' as const,
+      sortOrder: 'DESC' as const,
+    };
 
-    await expect(service.findAll()).resolves.toEqual([product]);
-    expect(repository.find).toHaveBeenCalledWith({
+    await expect(service.paginate(query)).resolves.toEqual({
+      data: [product],
+      meta: { limit: 20, page: 1, total: 1, totalPages: 1 },
+    });
+    expect(repository.findAndCount).toHaveBeenCalledWith({
       order: { createdAt: 'DESC' },
+      skip: 0,
+      take: 20,
     });
   });
 
-  it('returns an empty collection when listing products fails', async () => {
+  it('searches by product name or description and applies the requested sort', async () => {
     const { repository, service } = createService();
-    repository.find.mockRejectedValue(new Error('connection lost'));
+    repository.findAndCount.mockResolvedValue([[product], 11]);
 
-    await expect(service.findAll()).resolves.toEqual([]);
+    await expect(
+      service.paginate({
+        limit: 5,
+        page: 2,
+        search: 'headphones',
+        sortBy: 'price',
+        sortOrder: 'ASC',
+      }),
+    ).resolves.toMatchObject({
+      meta: { limit: 5, page: 2, total: 11, totalPages: 3 },
+    });
+    expect(repository.findAndCount).toHaveBeenCalledWith({
+      order: { price: 'ASC' },
+      skip: 5,
+      take: 5,
+      where: [
+        { name: { value: '%headphones%' } },
+        { description: { value: '%headphones%' } },
+      ],
+    });
+  });
+
+  it('returns an empty page when pagination fails', async () => {
+    const { repository, service } = createService();
+    repository.findAndCount.mockRejectedValue(new Error('connection lost'));
+
+    await expect(
+      service.paginate({
+        limit: 20,
+        page: 1,
+        sortBy: 'createdAt',
+        sortOrder: 'DESC',
+      }),
+    ).resolves.toEqual({
+      data: [],
+      meta: { limit: 20, page: 1, total: 0, totalPages: 0 },
+    });
   });
 
   it('creates a product through the repository', async () => {

@@ -11,9 +11,6 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
-      '@nathan3boss/exval':
-        specifier: ^1.1.0
-        version: 1.1.0(express@5.3.0(supports-color@7.2.0))(zod@4.6.7)
       '@rsbuild/core':
         specifier: ^2.3.5
         version: 2.3.5
@@ -413,21 +410,6 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-
-  '@nathan3boss/exval@1.1.0':
-    resolution: {integrity: sha512-otbUetUNzQ9IW33reeFxQ83NPNvAfdq++rfODOZ5U1Css39NlVvQYDTRekGYqNCgZLQBfuFKA0yVSroYSu/r/g==}
-    peerDependencies:
-      class-transformer: ^0.5.1
-      express: ^5.2.1
-      yup: ^1.6.1
-      zod: ^4.3.6
-    peerDependenciesMeta:
-      class-transformer:
-        optional: true
-      yup:
-        optional: true
-      zod:
-        optional: true
 
   '@noble/ciphers@2.4.0':
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
@@ -2462,12 +2444,6 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.3
       '@tybys/wasm-util': 0.10.5
     optional: true
-
-  '@nathan3boss/exval@1.1.0(express@5.3.0(supports-color@7.2.0))(zod@4.6.7)':
-    dependencies:
-      express: 5.3.0(supports-color@7.2.0)
-    optionalDependencies:
-      zod: 4.6.7
 
   '@noble/ciphers@2.4.0': {}
 

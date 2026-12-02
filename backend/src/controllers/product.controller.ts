@@ -1,13 +1,15 @@
 import type { Request, Response } from 'express';
 import { injectable } from 'tsyringe';
 
+import { HttpRequestError } from '~/handler/error.handler';
+import { getValidatedRequestData } from '~/middlewares/validator.middleware';
+import { ProductService } from '~/services/products/product.service';
 import type {
   CreateProductDto,
+  PaginateProductsQueryDto,
   ProductParamsDto,
   UpdateProductDto,
-} from '~/dtos/product.dto';
-import { HttpRequestError } from '~/handler/error.handler';
-import { ProductService } from '~/services/products/product.service';
+} from '~/types/product';
 
 @injectable()
 export class ProductController {
@@ -18,17 +20,27 @@ export class ProductController {
    * /api/products:
    *   get:
    *     tags: [Products]
-   *     summary: List products
+   *     summary: Paginate products
+   *     parameters:
+   *       - $ref: '#/components/parameters/ProductPage'
+   *       - $ref: '#/components/parameters/ProductLimit'
+   *       - $ref: '#/components/parameters/ProductSearch'
+   *       - $ref: '#/components/parameters/ProductSortBy'
+   *       - $ref: '#/components/parameters/ProductSortOrder'
    *     responses:
    *       200:
-   *         description: Product collection
+   *         description: Paginated product collection
    *         content:
    *           application/json:
    *             schema:
-   *               $ref: '#/components/schemas/ProductCollection'
+   *               $ref: '#/components/schemas/PaginatedProducts'
    */
-  async findAll(_request: Request, response: Response): Promise<Response> {
-    const data = await this.productService.findAll();
+  async paginate(request: Request, response: Response): Promise<Response> {
+    const query = getValidatedRequestData<PaginateProductsQueryDto>(
+      request,
+      'query',
+    );
+    const data = await this.productService.paginate(query);
 
     return response.json(data);
   }
@@ -62,7 +74,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async findById(request: Request, response: Response): Promise<Response> {
-    const params = request.params as unknown as ProductParamsDto;
+    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
     const product = await this.productService.findById(params.id);
 
     if (product) {
@@ -99,7 +111,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async create(request: Request, response: Response): Promise<Response> {
-    const body = request.body as CreateProductDto;
+    const body = getValidatedRequestData<CreateProductDto>(request, 'body');
     const product = await this.productService.create(body);
 
     if (product) {
@@ -144,8 +156,8 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async update(request: Request, response: Response): Promise<Response> {
-    const body = request.body as UpdateProductDto;
-    const params = request.params as unknown as ProductParamsDto;
+    const body = getValidatedRequestData<UpdateProductDto>(request, 'body');
+    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
     const product = await this.productService.update(params.id, body);
 
     if (product) {
@@ -180,7 +192,7 @@ export class ProductController {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   async remove(request: Request, response: Response): Promise<Response> {
-    const params = request.params as unknown as ProductParamsDto;
+    const params = getValidatedRequestData<ProductParamsDto>(request, 'params');
     const isRemoved = await this.productService.remove(params.id);
 
     if (isRemoved) {

@@ -13,5 +13,3 @@ export const environmentSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
 });
-
-export type Environment = z.infer<typeof environmentSchema>;

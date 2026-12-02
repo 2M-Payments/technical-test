@@ -1,8 +1,4 @@
-export type ErrorResponseDto = {
-  message: string;
-  status?: number;
-  issues?: Record<string, unknown>[];
-};
+export type { ErrorResponseDto } from '~/types/api';
 
 /**
  * @openapi

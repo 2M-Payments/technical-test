@@ -1,15 +1,5 @@
 import { z } from 'zod';
 
-export type ProductDto = {
-  id: number;
-  name: string;
-  description: string | null;
-  price: number;
-  enabled: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
 /**
  * @openapi
  * components:
@@ -42,10 +32,33 @@ export type ProductDto = {
  *         updatedAt:
  *           type: string
  *           format: date-time
- *     ProductCollection:
- *       type: array
- *       items:
- *         $ref: '#/components/schemas/Product'
+ *     ProductPaginationMeta:
+ *       type: object
+ *       required: [page, limit, total, totalPages]
+ *       properties:
+ *         page:
+ *           type: integer
+ *           minimum: 1
+ *         limit:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *         total:
+ *           type: integer
+ *           minimum: 0
+ *         totalPages:
+ *           type: integer
+ *           minimum: 0
+ *     PaginatedProducts:
+ *       type: object
+ *       required: [data, meta]
+ *       properties:
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/Product'
+ *         meta:
+ *           $ref: '#/components/schemas/ProductPaginationMeta'
  *     ProductInput:
  *       type: object
  *       properties:
@@ -82,6 +95,42 @@ export type ProductDto = {
  *       schema:
  *         type: integer
  *         minimum: 1
+ *     ProductPage:
+ *       in: query
+ *       name: page
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         default: 1
+ *     ProductLimit:
+ *       in: query
+ *       name: limit
+ *       schema:
+ *         type: integer
+ *         minimum: 1
+ *         maximum: 100
+ *         default: 20
+ *     ProductSearch:
+ *       in: query
+ *       name: search
+ *       schema:
+ *         type: string
+ *         minLength: 1
+ *         maxLength: 150
+ *     ProductSortBy:
+ *       in: query
+ *       name: sortBy
+ *       schema:
+ *         type: string
+ *         enum: [createdAt, name, price]
+ *         default: createdAt
+ *     ProductSortOrder:
+ *       in: query
+ *       name: sortOrder
+ *       schema:
+ *         type: string
+ *         enum: [ASC, DESC]
+ *         default: DESC
  */
 export const createProductDto = z.object({
   name: z.string().trim().min(1).max(150),
@@ -101,6 +150,10 @@ export const productParamsDto = z.object({
   id: z.coerce.number().int().positive(),
 });
 
-export type CreateProductDto = z.infer<typeof createProductDto>;
-export type UpdateProductDto = z.infer<typeof updateProductDto>;
-export type ProductParamsDto = z.infer<typeof productParamsDto>;
+export const paginateProductsQueryDto = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  search: z.string().min(1).max(150).optional(),
+  sortBy: z.enum(['createdAt', 'name', 'price']).default('createdAt'),
+  sortOrder: z.enum(['ASC', 'DESC']).default('DESC'),
+});

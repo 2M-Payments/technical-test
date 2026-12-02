@@ -1,8 +1,4 @@
-export type OpenApiDocumentDto = {
-  openapi: string;
-  info: Record<string, unknown>;
-  paths: Record<string, unknown>;
-};
+export type { OpenApiDocumentDto } from '~/types/api';
 
 /**
  * @openapi

@@ -1,32 +1,31 @@
-import { createBodyValidator, createParamsValidator } from '@nathan3boss/exval';
-import { createZodAdapter } from '@nathan3boss/exval/zod';
 import { Router } from 'express';
 import { container } from 'tsyringe';
 
 import { ProductController } from '~/controllers/product.controller';
 import {
   createProductDto,
+  paginateProductsQueryDto,
   productParamsDto,
   updateProductDto,
 } from '~/dtos/product.dto';
+import { createValidator } from '~/middlewares/validator.middleware';
 
 const productController = container.resolve(ProductController);
 
-const validateCreateProduct = createBodyValidator(
-  createZodAdapter(createProductDto),
+const validateCreateProduct = createValidator(createProductDto);
+const validateProductParams = createValidator(productParamsDto, 'params');
+const validatePaginationQuery = createValidator(
+  paginateProductsQueryDto,
+  'query',
 );
-const validateProductParams = createParamsValidator(
-  createZodAdapter(productParamsDto),
-);
-const validateUpdateProduct = createBodyValidator(
-  createZodAdapter(updateProductDto),
-);
+const validateUpdateProduct = createValidator(updateProductDto);
 
 export const productRouter = Router();
 
 productRouter.get(
   '/products',
-  productController.findAll.bind(productController),
+  validatePaginationQuery,
+  productController.paginate.bind(productController),
 );
 productRouter.post(
   '/products',

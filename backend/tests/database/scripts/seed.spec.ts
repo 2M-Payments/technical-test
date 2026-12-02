@@ -65,7 +65,7 @@ describe('seed script', () => {
   });
 
   it('migrates, saves products, and exits after a successful connection', async () => {
-    const products = [{ name: 'Product', price: 10, status: 'active' }];
+    const products = [{ name: 'Product', price: 10, enabled: true }];
     mocks.connect.mockResolvedValue(true);
     mocks.createSeedProducts.mockReturnValue(products);
     mocks.runMigrations.mockResolvedValue(undefined);

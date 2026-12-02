@@ -1,28 +1,8 @@
-export type AuthUserDto = {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  image: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type AuthSessionDto = {
-  id: string;
-  userId: string;
-  token: string;
-  expiresAt: string;
-  ipAddress: string | null;
-  userAgent: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type CurrentUserResponseDto = {
-  session: AuthSessionDto;
-  user: AuthUserDto;
-} | null;
+export type {
+  AuthSessionDto,
+  AuthUserDto,
+  CurrentUserResponseDto,
+} from '~/types/auth';
 
 /**
  * @openapi

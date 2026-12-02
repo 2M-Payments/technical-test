@@ -25,7 +25,7 @@ RUN pnpm install --frozen-lockfile --prod
 FROM base AS runner
 
 ENV NODE_ENV=production
-ENV NODE_OPTIONS="--import=reflect-metadata"
+ENV NODE_OPTIONS="--enable-source-maps --import=reflect-metadata"
 
 COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist

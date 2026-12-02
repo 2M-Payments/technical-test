@@ -4,32 +4,38 @@ import { describe, expect, it, rs } from '@rstest/core';
 const mocks = rs.hoisted(() => {
   const bodyMiddleware = {};
   const create = rs.fn();
-  const createBodyValidator = rs.fn().mockReturnValue(bodyMiddleware);
-  const createParamsValidator = rs.fn().mockReturnValue({});
-  const createZodAdapter = rs.fn().mockReturnValue({});
+  const createValidator = rs.fn((_: unknown, target?: string) => {
+    if (target === 'params') {
+      return {};
+    }
+
+    if (target === 'query') {
+      return {};
+    }
+
+    return bodyMiddleware;
+  });
   const deleteProduct = rs.fn();
-  const findAll = rs.fn();
   const findById = rs.fn();
   const get = rs.fn();
   const paramsMiddleware = {};
+  const paginate = rs.fn();
   const patch = rs.fn();
   const post = rs.fn();
   const remove = rs.fn();
   const update = rs.fn();
-  const controller = { create, findAll, findById, remove, update };
+  const controller = { create, findById, paginate, remove, update };
   const resolve = rs.fn().mockReturnValue(controller);
 
   return {
     bodyMiddleware,
     create,
-    createBodyValidator,
-    createParamsValidator,
-    createZodAdapter,
+    createValidator,
     deleteProduct,
-    findAll,
     findById,
     get,
     paramsMiddleware,
+    paginate,
     patch,
     post,
     remove,
@@ -38,12 +44,8 @@ const mocks = rs.hoisted(() => {
   };
 });
 
-rs.mock('@nathan3boss/exval', () => ({
-  createBodyValidator: mocks.createBodyValidator,
-  createParamsValidator: mocks.createParamsValidator,
-}));
-rs.mock('@nathan3boss/exval/zod', () => ({
-  createZodAdapter: mocks.createZodAdapter,
+rs.mock('~/middlewares/validator.middleware', () => ({
+  createValidator: mocks.createValidator,
 }));
 rs.mock('express', () => ({
   Router: () => ({
@@ -69,9 +71,12 @@ describe('productRouter', () => {
       post: mocks.post,
     });
     expect(mocks.resolve).toHaveBeenCalledOnce();
-    expect(mocks.createBodyValidator).toHaveBeenCalledTimes(2);
-    expect(mocks.createParamsValidator).toHaveBeenCalledTimes(1);
-    expect(mocks.get).toHaveBeenCalledWith('/products', expect.any(Function));
+    expect(mocks.createValidator).toHaveBeenCalledTimes(4);
+    expect(mocks.get).toHaveBeenCalledWith(
+      '/products',
+      expect.any(Object),
+      expect.any(Function),
+    );
     expect(mocks.post).toHaveBeenCalledWith(
       '/products',
       mocks.bodyMiddleware,

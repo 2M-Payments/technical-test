@@ -11,7 +11,6 @@ const mocks = rs.hoisted(() => {
     authRouter: {},
     config: { get: rs.fn().mockReturnValue(4300) },
     connect: rs.fn().mockResolvedValue(true),
-    configure: rs.fn(),
     info: rs.fn(),
     jsonMiddleware: {},
     json: rs.fn(),
@@ -21,7 +20,6 @@ const mocks = rs.hoisted(() => {
 });
 
 rs.mock('@rsbuild/core', () => ({ logger: { info: mocks.info } }));
-rs.mock('@nathan3boss/exval', () => ({ configure: mocks.configure }));
 rs.mock('express', () => ({ default: () => mocks.app, json: mocks.json }));
 rs.mock('~/config/config.service', () => ({
   ConfigService: class ConfigService {},
@@ -53,9 +51,6 @@ describe('API entry point', () => {
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.jsonMiddleware);
     expect(mocks.app.use).toHaveBeenCalledWith('/api/auth', mocks.authRouter);
     expect(mocks.app.use).toHaveBeenCalledWith(mocks.routes);
-    expect(mocks.configure).toHaveBeenCalledWith({
-      validationMessage: 'Fields are required.',
-    });
     expect(mocks.connect).toHaveBeenCalledOnce();
     expect(mocks.app.listen).toHaveBeenCalledWith(4300, expect.any(Function));
     expect(mocks.info).toHaveBeenCalledWith('server is running on port 4300');

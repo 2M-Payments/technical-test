@@ -1,6 +1,4 @@
-export type HealthReport = {
-  status: 'ok';
-};
+export type { HealthReport } from '~/types/api';
 
 /**
  * @openapi

@@ -26,14 +26,20 @@ const createResponse = () => {
 };
 
 describe('ProductController', () => {
-  it('returns all products', async () => {
-    const findAll = rs.fn().mockResolvedValue([product]);
-    const controller = new ProductController({ findAll } as never);
+  it('returns paginated products', async () => {
+    const result = {
+      data: [product],
+      meta: { limit: 20, page: 1, total: 1, totalPages: 1 },
+    };
+    const paginate = rs.fn().mockResolvedValue(result);
+    const controller = new ProductController({ paginate } as never);
     const response = createResponse();
+    const request = { query: { page: 1, limit: 20 } } as Request;
 
-    await controller.findAll({} as Request, response);
+    await controller.paginate(request, response);
 
-    expect(response.json).toHaveBeenCalledWith([product]);
+    expect(paginate).toHaveBeenCalledWith({ page: 1, limit: 20 });
+    expect(response.json).toHaveBeenCalledWith(result);
   });
 
   it('creates a validated product', async () => {

@@ -1,19 +1,22 @@
 import { logger } from '@rsbuild/core';
 import { injectable } from 'tsyringe';
+import { Like } from 'typeorm';
 import 'reflect-metadata';
 
 import { DatabaseService } from '~/database/database.service';
 import { Product } from '~/database/entities/product.entity';
+import type {
+  CreateProductDto,
+  PaginatedProducts,
+  PaginateProductsQueryDto,
+  UpdateProductDto,
+} from '~/types/product';
 
-export type CreateProductInput = {
-  name: string;
-  price: number;
-} & Partial<{
-  description: string;
-  enabled: boolean;
-}>;
-
-export type UpdateProductInput = Partial<CreateProductInput>;
+export type {
+  CreateProductDto as CreateProductInput,
+  PaginatedProducts,
+  UpdateProductDto as UpdateProductInput,
+} from '~/types/product';
 
 @injectable()
 export class ProductService {
@@ -23,40 +26,69 @@ export class ProductService {
     return this.database.dataSource.getRepository(Product);
   }
 
-  async findAll(): Promise<Product[]> {
-    logger.info('Listing products');
+  async paginate(query: PaginateProductsQueryDto): Promise<PaginatedProducts> {
+    const { limit, page, search, sortBy, sortOrder } = query;
 
     try {
-      const products = await this.repository.find({
-        order: { createdAt: 'DESC' },
+      const [data, total] = await this.repository.findAndCount({
+        ...(search
+          ? {
+              where: [
+                { name: Like(`%${search}%`) },
+                { description: Like(`%${search}%`) },
+              ],
+            }
+          : {}),
+        order: { [sortBy]: sortOrder },
+        skip: (page - 1) * limit,
+        take: limit,
+      });
+      const result = {
+        data,
+        meta: {
+          limit,
+          page,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      };
+
+      logger.info('Paginated products', {
+        count: data.length,
+        page,
+        search,
+        sortBy,
+        sortOrder,
+        total,
       });
 
-      logger.info('Listed products', { count: products.length });
-
-      return products;
+      return result;
     } catch (error) {
-      logger.error('Failed to list products', error);
-      return [];
+      logger.error('Failed to paginate products', error);
+
+      return {
+        data: [],
+        meta: {
+          limit,
+          page,
+          total: 0,
+          totalPages: 0,
+        },
+      };
     }
   }
 
   async findById(id: number): Promise<Product | null> {
     try {
-      logger.info('Finding product', { id });
-      const product = await this.repository.findOneBy({ id });
-
-      logger.info(product ? 'Found product' : 'Product not found', { id });
-
-      return product;
+      return await this.repository.findOneBy({ id });
     } catch (error) {
       logger.error('Failed to find product', error);
       return null;
     }
   }
 
-  async create(input: CreateProductInput): Promise<Product | null> {
+  async create(input: CreateProductDto): Promise<Product | null> {
     try {
-      logger.info('Creating product', { name: input.name });
       const product = this.repository.create(input);
       const createdProduct = await this.repository.save(product);
 
@@ -69,14 +101,11 @@ export class ProductService {
     }
   }
 
-  async update(id: number, input: UpdateProductInput): Promise<Product | null> {
-    logger.info('Updating product', { id, fields: Object.keys(input) });
-
+  async update(id: number, input: UpdateProductDto): Promise<Product | null> {
     try {
       const product = await this.findById(id);
 
       if (!product) {
-        logger.info('Product not found for update', { id });
         return null;
       }
 
@@ -93,13 +122,10 @@ export class ProductService {
   }
 
   async remove(id: number): Promise<boolean> {
-    logger.info('Removing product', { id });
-
     try {
       const product = await this.findById(id);
 
       if (!product) {
-        logger.info('Product not found for removal', { id });
         return false;
       }
 

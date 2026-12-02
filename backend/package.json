@@ -44,9 +44,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@rsbuild/core": "^2.3.5",
     "@faker-js/faker": "^10.6.0",
-    "@nathan3boss/exval": "^1.1.0",
+    "@rsbuild/core": "^2.3.5",
     "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",

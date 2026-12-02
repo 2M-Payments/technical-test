@@ -2,7 +2,8 @@ import { logger } from '@rsbuild/core';
 import { config } from 'dotenv';
 import { singleton } from 'tsyringe';
 
-import { environmentSchema, type Environment } from '~/config';
+import { environmentSchema } from '~/config';
+import type { Environment } from '~/types/config';
 
 @singleton()
 export class ConfigService {
