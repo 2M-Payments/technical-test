@@ -214,6 +214,19 @@ As sessões expiram 30 minutos após o login e não são renovadas automaticamen
 
 Consulte os formatos de requisição e resposta na documentação Swagger.
 
+### Dados do usuário
+
+`PATCH /api/users/me` atualiza o nome do usuário autenticado e responde com o
+usuário atualizado. Não aceita outros campos: e-mail e senha mudam pelos
+endpoints do Better Auth, e as localidades pelos endpoints de
+`/api/users/me/localities`, descritos abaixo.
+
+```bash
+curl -b cookies.txt -X PATCH http://localhost:3000/api/users/me \
+  -H 'Content-Type: application/json' \
+  -d '{ "name": "Ada Lovelace" }'
+```
+
 ### Localidades do usuário
 
 Usuários autenticados podem consultar, adicionar e remover suas localidades
