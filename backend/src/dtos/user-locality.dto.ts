@@ -4,7 +4,7 @@ import { z } from 'zod';
  * @openapi
  * components:
  *   schemas:
- *     UpdateUserLocalitiesInput:
+ *     UserLocalityIdsInput:
  *       type: object
  *       required: [localityIds]
  *       example:
@@ -12,11 +12,12 @@ import { z } from 'zod';
  *       properties:
  *         localityIds:
  *           type: array
+ *           minItems: 1
  *           maxItems: 100
  *           items:
  *             type: integer
  *             minimum: 1
- *     UpdateUserLocalitiesResponse:
+ *     UserLocalityIdsResponse:
  *       type: object
  *       required: [localityIds]
  *       example:
@@ -28,9 +29,10 @@ import { z } from 'zod';
  *             type: integer
  *             minimum: 1
  */
-export const updateUserLocalitiesDto = z.object({
+export const userLocalityIdsDto = z.object({
   localityIds: z
     .array(z.coerce.number().int().positive())
+    .min(1)
     .max(100)
     .refine(
       (ids) => new Set(ids).size === ids.length,

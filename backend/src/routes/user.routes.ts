@@ -2,18 +2,29 @@ import { Router } from 'express';
 import { container } from 'tsyringe';
 
 import { UserLocalityController } from '~/controllers/user-locality.controller';
-import { updateUserLocalitiesDto } from '~/dtos/user-locality.dto';
+import { userLocalityIdsDto } from '~/dtos/user-locality.dto';
 import { requireAuthentication } from '~/middlewares/auth.middleware';
 import { createValidator } from '~/middlewares/validator.middleware';
 
 const userLocalityController = container.resolve(UserLocalityController);
-const validateUserLocalities = createValidator(updateUserLocalitiesDto);
+const validateUserLocalityIds = createValidator(userLocalityIdsDto);
 
 export const userRouter = Router();
 
-userRouter.put(
+userRouter.get(
   '/users/me/localities',
   requireAuthentication,
-  validateUserLocalities,
-  userLocalityController.replace.bind(userLocalityController),
+  userLocalityController.findAll.bind(userLocalityController),
+);
+userRouter.post(
+  '/users/me/localities',
+  requireAuthentication,
+  validateUserLocalityIds,
+  userLocalityController.add.bind(userLocalityController),
+);
+userRouter.delete(
+  '/users/me/localities',
+  requireAuthentication,
+  validateUserLocalityIds,
+  userLocalityController.remove.bind(userLocalityController),
 );

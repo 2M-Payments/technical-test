@@ -13,10 +13,8 @@ export const errorMiddleware = (
 
   logger.error(error.message, { status, stack: error.stack });
 
-  res
-    .status(status)
-    .json({
-      status,
-      message: error.status ? error.message : 'internal server error',
-    });
+  res.status(status).json({
+    status,
+    message: error.status ? error.message : 'internal server error',
+  });
 };

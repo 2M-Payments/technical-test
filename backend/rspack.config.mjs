@@ -70,11 +70,11 @@ export default defineConfig({
   plugins: [
     new SwaggerPlugin(),
     !isProd &&
-    new RunScriptWebpackPlugin({
-      name: 'main.js',
-      nodeArgs: ['--enable-source-maps', '--import=reflect-metadata'],
-      autoRestart: true,
-    }),
+      new RunScriptWebpackPlugin({
+        name: 'main.js',
+        nodeArgs: ['--enable-source-maps', '--import=reflect-metadata'],
+        autoRestart: true,
+      }),
   ],
   experiments: {
     outputModule: true,

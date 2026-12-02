@@ -85,7 +85,8 @@ describe('OpenAPI document', () => {
         SignInResponse: expect.any(Object),
         SignOutResponse: expect.any(Object),
         SignUpResponse: expect.any(Object),
-        UpdateUserLocalitiesResponse: expect.any(Object),
+        UserLocalityIdsInput: expect.any(Object),
+        UserLocalityIdsResponse: expect.any(Object),
       },
     });
 

@@ -19,9 +19,7 @@ export const requireAuthentication: RequestHandler = async (
       next();
       return;
     }
-  } catch {
-
-  }
+  } catch {}
 
   next(new HttpRequestError('Unauthorized.', 401));
 };

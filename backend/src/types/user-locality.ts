@@ -1,4 +1,4 @@
-import type { updateUserLocalitiesDto } from '~/dtos/user-locality.dto';
+import type { userLocalityIdsDto } from '~/dtos/user-locality.dto';
 import type { z } from 'zod';
 
-export type UpdateUserLocalitiesDto = z.infer<typeof updateUserLocalitiesDto>;
+export type UserLocalityIdsDto = z.infer<typeof userLocalityIdsDto>;

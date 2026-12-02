@@ -4,12 +4,14 @@ import { describe, expect, it, rs } from '@rstest/core';
 const mocks = rs.hoisted(() => {
   const requireAuthentication = {};
   const validator = {};
-  const controller = { replace: rs.fn() };
+  const controller = { add: rs.fn(), findAll: rs.fn(), remove: rs.fn() };
 
   return {
     controller,
     createValidator: rs.fn().mockReturnValue(validator),
-    put: rs.fn(),
+    delete: rs.fn(),
+    get: rs.fn(),
+    post: rs.fn(),
     requireAuthentication,
     resolve: rs.fn().mockReturnValue(controller),
     validator,
@@ -17,7 +19,11 @@ const mocks = rs.hoisted(() => {
 });
 
 rs.mock('express', () => ({
-  Router: () => ({ put: mocks.put }),
+  Router: () => ({
+    delete: mocks.delete,
+    get: mocks.get,
+    post: mocks.post,
+  }),
 }));
 rs.mock('tsyringe', () => ({ container: { resolve: mocks.resolve } }));
 rs.mock('~/controllers/user-locality.controller', () => ({
@@ -33,13 +39,25 @@ rs.mock('~/middlewares/validator.middleware', () => ({
 import { userRouter } from '~/routes/user.routes';
 
 describe('userRouter', () => {
-  it('protects the locality update endpoint', () => {
-    expect(userRouter).toEqual({ put: mocks.put });
-    expect(mocks.put).toHaveBeenCalledWith(
+  it('protects the user locality endpoints', () => {
+    expect(userRouter).toEqual({
+      delete: mocks.delete,
+      get: mocks.get,
+      post: mocks.post,
+    });
+    expect(mocks.get).toHaveBeenCalledWith(
       '/users/me/localities',
       mocks.requireAuthentication,
-      mocks.validator,
       expect.any(Function),
     );
+
+    for (const method of [mocks.post, mocks.delete]) {
+      expect(method).toHaveBeenCalledWith(
+        '/users/me/localities',
+        mocks.requireAuthentication,
+        mocks.validator,
+        expect.any(Function),
+      );
+    }
   });
 });

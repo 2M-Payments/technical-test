@@ -181,19 +181,27 @@ Consulte os formatos de requisição e resposta na documentação Swagger.
 
 ### Localidades do usuário
 
-Usuários autenticados podem substituir suas localidades pelo endpoint abaixo. A
-sessão atual é identificada pelo cookie do Better Auth; não é possível informar
-ou alterar o ID de outro usuário.
+Usuários autenticados podem consultar, adicionar e remover suas localidades
+pelos endpoints abaixo. A sessão atual é identificada pelo cookie do Better
+Auth; não é possível informar ou alterar o ID de outro usuário.
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| `PUT` | `/api/users/me/localities` | Define as localidades do usuário autenticado |
+| `GET` | `/api/users/me/localities` | Lista as localidades do usuário autenticado |
+| `POST` | `/api/users/me/localities` | Adiciona localidades ao usuário autenticado |
+| `DELETE` | `/api/users/me/localities` | Remove localidades do usuário autenticado |
+
+`POST` e `DELETE` recebem o mesmo corpo:
 
 ```json
 { "localityIds": [1, 2] }
 ```
 
-## Saúde da aplicação
+Ambos respondem com a lista final de IDs vinculados ao usuário:
+`{ "localityIds": [1, 2] }`. Adicionar uma localidade já vinculada ou remover
+uma que não está vinculada não gera erro.
+
+## Health
 
 ```bash
 curl http://localhost:3000/health
@@ -205,13 +213,3 @@ Resposta esperada:
 { "status": "ok" }
 ```
 
-## Qualidade
-
-O projeto possui testes unitários para rotas, controllers, serviços, DTOs, middlewares, entidades e migrações. Antes de enviar alterações, execute:
-
-```bash
-cd backend
-pnpm check
-pnpm lint
-pnpm test
-```

@@ -3,7 +3,7 @@ import { injectable } from 'tsyringe';
 
 import { HttpRequestError } from '~/handler/error.handler';
 import { UserLocalityService } from '~/services/users/user-locality.service';
-import type { UpdateUserLocalitiesDto } from '~/types/user-locality';
+import type { UserLocalityIdsDto } from '~/types/user-locality';
 
 @injectable()
 export class UserLocalityController {
@@ -12,9 +12,27 @@ export class UserLocalityController {
   /**
    * @openapi
    * /api/users/me/localities:
-   *   put:
+   *   get:
    *     tags: [Users]
-   *     summary: Replace the current user's localities
+   *     summary: List the current user's localities
+   *     security:
+   *       - cookieAuth: []
+   *     responses:
+   *       200:
+   *         description: User localities
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/LocalityCollection'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *   post:
+   *     tags: [Users]
+   *     summary: Add localities to the current user
    *     security:
    *       - cookieAuth: []
    *     requestBody:
@@ -22,14 +40,20 @@ export class UserLocalityController {
    *       content:
    *         application/json:
    *           schema:
-   *             $ref: '#/components/schemas/UpdateUserLocalitiesInput'
+   *             $ref: '#/components/schemas/UserLocalityIdsInput'
    *     responses:
    *       200:
-   *         description: User localities updated
+   *         description: Localities added; returns all user locality IDs
    *         content:
    *           application/json:
    *             schema:
-   *               $ref: '#/components/schemas/UpdateUserLocalitiesResponse'
+   *               $ref: '#/components/schemas/UserLocalityIdsResponse'
+   *       400:
+   *         description: Invalid request body
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    *       401:
    *         description: Authentication required
    *         content:
@@ -42,19 +66,64 @@ export class UserLocalityController {
    *           application/json:
    *             schema:
    *               $ref: '#/components/schemas/ErrorResponse'
+   *   delete:
+   *     tags: [Users]
+   *     summary: Remove localities from the current user
+   *     security:
+   *       - cookieAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/UserLocalityIdsInput'
+   *     responses:
+   *       200:
+   *         description: Localities removed; returns all user locality IDs
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/UserLocalityIdsResponse'
+   *       400:
+   *         description: Invalid request body
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
+   *       401:
+   *         description: Authentication required
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ErrorResponse'
    */
-  async replace(request: Request, response: Response): Promise<Response> {
-    const { localityIds } = request.body as UpdateUserLocalitiesDto;
+  async findAll(_request: Request, response: Response): Promise<Response> {
     const userId = response.locals.userId as string;
-    const updatedLocalityIds = await this.userLocalityService.replace(
-      userId,
-      localityIds,
-    );
 
-    if (updatedLocalityIds) {
-      return response.json({ localityIds: updatedLocalityIds });
+    return response.json(await this.userLocalityService.findByUser(userId));
+  }
+
+  async add(request: Request, response: Response): Promise<Response> {
+    const { localityIds } = request.body as UserLocalityIdsDto;
+    const userId = response.locals.userId as string;
+    const result = await this.userLocalityService.add(userId, localityIds);
+
+    if (result) {
+      return response.json({ localityIds: result });
     }
 
     throw new HttpRequestError('One or more localities were not found.', 404);
+  }
+
+  async remove(request: Request, response: Response): Promise<Response> {
+    const { localityIds } = request.body as UserLocalityIdsDto;
+    const userId = response.locals.userId as string;
+    const result = await this.userLocalityService.remove(userId, localityIds);
+
+    if (result) {
+      return response.json({ localityIds: result });
+    }
+
+    throw new HttpRequestError('Failed to remove user localities.', 500);
   }
 }
