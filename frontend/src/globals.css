@@ -1,0 +1,8 @@
+/* Layer order (declared inline in <head>, see rsbuild.config.ts):
+   theme < base (Tailwind preflight) < antd < components < utilities,
+   so Tailwind utilities can adjust Ant Design components. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source './';
