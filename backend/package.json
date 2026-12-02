@@ -18,7 +18,7 @@
     "build": "rspack build",
     "auth:migrate": "node dist/auth-migrate.js",
     "db:migrate": "dotenv-cli -- node dist/migrate.js",
-    "seed": "dotenv-cli -- node dist/seed.js"
+    "db:seed": "dotenv-cli -- node dist/seed.js"
   },
   "devDependencies": {
     "@rspack/cli": "^2.3.4",

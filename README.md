@@ -87,6 +87,31 @@ pnpm dev
 
 O comando `pnpm dev` recompila o projeto e reinicia o processo da API ao detectar alterações.
 
+### Dados de exemplo
+
+Depois das migrações, popule o banco com:
+
+```bash
+pnpm build
+pnpm db:seed
+```
+
+O seed pode ser executado mais de uma vez sem duplicar dados:
+
+| Entidade | O que é criado |
+| --- | --- |
+| Localidades | 15 cidades brasileiras geradas com Faker; nomes já existentes são ignorados |
+| Produtos | 30 produtos gerados com Faker, apenas se a tabela estiver vazia |
+
+Os dados são gerados com Faker usando uma semente fixa, então cada execução
+produz os mesmos registros.
+
+Com Docker, execute o seed dentro do container da API:
+
+```bash
+docker compose exec backend node dist/seed.js
+```
+
 ## Scripts
 
 Execute os comandos abaixo dentro de `backend/`.
@@ -98,14 +123,14 @@ Execute os comandos abaixo dentro de `backend/`.
 | `pnpm start` | Inicia a versão compilada |
 | `pnpm db:migrate` | Executa as migrações de produtos |
 | `pnpm auth:migrate` | Executa as migrações do Better Auth |
-| `pnpm seed` | Popula o banco com produtos de exemplo |
+| `pnpm db:seed` | Popula o banco com localidades e produtos de exemplo |
 | `pnpm test` | Executa os testes unitários |
 | `pnpm test:cov` | Executa os testes com relatório de cobertura |
 | `pnpm check` | Executa a verificação de tipos |
 | `pnpm lint` | Executa o linter |
 | `pnpm format` | Formata o código |
 
-Os comandos `db:migrate`, `auth:migrate`, `seed` e `start` usam os arquivos compilados; execute `pnpm build` antes deles quando necessário.
+Os comandos `db:migrate`, `auth:migrate`, `db:seed` e `start` usam os arquivos compilados; execute `pnpm build` antes deles quando necessário.
 
 ## Endpoints
 
